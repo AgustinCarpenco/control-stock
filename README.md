@@ -53,11 +53,15 @@ computadora con `ipconfig getifaddr en0` y entrá desde el celular a
 ## Para comprobar que todo sigue bien
 
 ```bash
-node probar.js
+node probar.js      # las cuentas y los datos (31 comprobaciones)
+node probar_sw.mjs  # que la app aguante quedarse sin señal (12 comprobaciones)
 ```
 
-Son 31 comprobaciones de las cuentas y de los datos. Si alguna sale con ✗,
-algo se rompió. No hace falta instalar nada.
+Si alguna sale con ✗, algo se rompió. No hace falta instalar nada.
+
+El segundo es importante: comprueba que si algo falla al guardar la app en
+el celular (se corta la señal, una foto no baja, vence la sesión del login)
+la app siga abriendo con lo que ya tenía guardado, en vez de quedar rota.
 
 ## Cambiar productos, mínimos o ideales
 

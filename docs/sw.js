@@ -1,8 +1,14 @@
-/* Service worker: cachea todo en la primera visita para que la app abra
- * instantáneo y funcione sin señal. Subir CACHE al publicar cambios. */
+/* Service worker: guarda la app en el celular para que abra al instante y
+ * funcione sin señal.
+ *
+ * Regla de oro de este archivo: NUNCA dejar el celular peor de como estaba.
+ * Si algo no se puede guardar, se sigue igual con lo que haya. Es preferible
+ * una app a la que le falte una foto que una app que no abre.
+ */
 
-const CACHE = "noma-stock-v3";
+const CACHE = "noma-stock-v4";
 
+// Sin estos archivos la app no funciona.
 const ESENCIALES = [
   "./",
   "index.html",
@@ -12,32 +18,52 @@ const ESENCIALES = [
   "exceljs.min.js",
   "productos.json",
   "manifest.json",
-  "robots.txt",
 ];
 
-/* Al instalarse guarda todo: los archivos de la app y TAMBIÉN las fotos.
+/* Guarda una lista de archivos, uno por uno.
  *
- * Las fotos hay que guardarlas acá a propósito. Antes se guardaban recién
+ * Va de a uno a propósito. La forma corta (cache.addAll) guarda todo o nada:
+ * si un solo archivo falla, se pierden todos los demás. Así, si una foto no
+ * baja, el resto queda guardado igual.
+ *
+ * Tampoco guardamos respuestas redirigidas: cuando la sesión del login vence,
+ * el servidor contesta con un redirect a la pantalla de Cloudflare, y guardar
+ * eso significaría mostrar la pantalla de login en vez de la app. */
+async function guardar(cache, rutas) {
+  await Promise.allSettled(
+    rutas.map(async (ruta) => {
+      const respuesta = await fetch(ruta, { cache: "reload" });
+      if (respuesta.ok && !respuesta.redirected) {
+        await cache.put(ruta, respuesta);
+      }
+    })
+  );
+}
+
+/* Al instalarse guarda los archivos de la app y también las fotos.
+ *
+ * Las fotos hay que guardarlas acá a propósito: antes se guardaban recién
  * cuando aparecían en pantalla, y como la lista carga las imágenes a medida
- * que se baja, las de más abajo nunca se pedían: sin conexión salían vacías.
+ * que se baja, las de más abajo nunca se pedían y sin conexión salían vacías.
  *
- * La lista de fotos sale de productos.json, así que cuando se agregue una
- * foto nueva se guarda sola, sin tocar este archivo. */
-self.addEventListener("install", (e) => {
-  e.waitUntil(
+ * La lista sale de productos.json, así que al agregar una foto nueva se
+ * guarda sola, sin tocar este archivo. */
+self.addEventListener("install", (evento) => {
+  evento.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(ESENCIALES);
+
+      await guardar(cache, ESENCIALES);
 
       try {
-        const datos = await (await fetch("productos.json")).json();
+        const respuesta = await fetch("productos.json", { cache: "reload" });
+        const datos = await respuesta.json();
         const fotos = datos.productos
           .filter((p) => p.foto)
           .map((p) => "fotos/" + p.foto);
-        await cache.addAll(fotos);
+        await guardar(cache, fotos);
       } catch (error) {
-        // Si alguna foto falla no abortamos la instalación: la app tiene que
-        // quedar utilizable igual. Esas fotos se guardan cuando se vean.
+        // Sin fotos la app funciona igual: se muestran con el ícono 📦.
       }
 
       await self.skipWaiting();
@@ -45,47 +71,83 @@ self.addEventListener("install", (e) => {
   );
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches
-      .keys()
-      .then((claves) =>
-        Promise.all(claves.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
+/* Borra las versiones viejas, pero sólo si la nueva quedó completa.
+ *
+ * Si la instalación no llegó a guardar lo esencial (se cortó la señal a mitad,
+ * por ejemplo), conviene dejar la versión vieja: es preferible una app
+ * desactualizada que abre, a una actualizada que no abre. */
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const nuevaSirve = await cache.match("index.html");
+
+      if (nuevaSirve) {
+        const claves = await caches.keys();
+        await Promise.all(
+          claves.filter((k) => k !== CACHE).map((k) => caches.delete(k))
+        );
+      }
+
+      await self.clients.claim();
+    })()
   );
 });
 
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
+/* Busca en TODAS las versiones guardadas, no sólo en la actual.
+ *
+ * Sirve de red de seguridad: si la versión nueva quedó a medias, el archivo
+ * todavía puede estar en una versión anterior. */
+async function buscarGuardado(pedido) {
+  const enLaActual = await caches.match(pedido, { cacheName: CACHE });
+  if (enLaActual) return enLaActual;
+  return caches.match(pedido);
+}
 
-  // productos.json: red primero (para tomar cambios), caché si no hay señal.
-  if (req.url.includes("productos.json")) {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copia = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copia));
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
+self.addEventListener("fetch", (evento) => {
+  const pedido = evento.request;
 
-  // Todo lo demás (incluidas las fotos): caché primero, y si no está, red.
-  e.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req).then((res) => {
-          if (res.ok) {
-            const copia = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copia));
+  if (pedido.method !== "GET") return;
+  if (!pedido.url.startsWith(self.location.origin)) return;
+
+  evento.respondWith(
+    (async () => {
+      // productos.json va primero a la red, para tomar los cambios del Excel.
+      if (pedido.url.includes("productos.json")) {
+        try {
+          const respuesta = await fetch(pedido);
+          if (respuesta.ok && !respuesta.redirected) {
+            const cache = await caches.open(CACHE);
+            cache.put(pedido, respuesta.clone());
           }
-          return res;
-        })
-    )
+          return respuesta;
+        } catch (error) {
+          const guardado = await buscarGuardado(pedido);
+          if (guardado) return guardado;
+          throw error;
+        }
+      }
+
+      // Todo lo demás sale de lo guardado, que es lo que la hace instantánea.
+      const guardado = await buscarGuardado(pedido);
+      if (guardado) return guardado;
+
+      try {
+        const respuesta = await fetch(pedido);
+        if (respuesta.ok && !respuesta.redirected) {
+          const cache = await caches.open(CACHE);
+          cache.put(pedido, respuesta.clone());
+        }
+        return respuesta;
+      } catch (error) {
+        // Sin señal y sin nada guardado: si es una navegación, al menos
+        // mostramos la app en vez de un error del navegador.
+        if (pedido.mode === "navigate") {
+          const inicio = await buscarGuardado("index.html");
+          if (inicio) return inicio;
+        }
+        throw error;
+      }
+    })()
   );
 });
