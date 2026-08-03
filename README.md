@@ -88,8 +88,23 @@ columnas, y las filas que están por debajo del mínimo salen en rojo.
 
 ## Lo que falta
 
-- [ ] Las fotos de: Rinse aid, P3-oxonia active S, Mip HP, Stabicip OXI,
-      Horolith N2, Ultraclean ECO, Dishwash salt, Drain cleaner,
-      Red pill Rational, Blue pill Rational
+- [ ] Sacar las fotos de: Rinse aid, P3-oxonia active S, Mip HP,
+      Stabicip OXI, Horolith N2, Ultraclean ECO, Dishwash salt,
+      Drain cleaner, Red pill Rational, Blue pill Rational
+- [ ] Recortarles el fondo a todas las fotos para que quede sólo el
+      envase. Además de quedar más prolijo, evita que se vea el depósito
+      de fondo en una página que está publicada en internet.
+- [ ] Poner un login adelante (Cloudflare Access) para que entre sólo
+      quien queramos
 - [ ] Que el mail salga solo (Google Apps Script)
-- [ ] Publicarla en internet y grabar el tag NFC
+- [ ] Grabar el tag NFC
+
+## Sobre la privacidad
+
+El repositorio es **privado**: el código, el Excel y las fotos no se ven
+desde afuera. La app publicada sí es accesible para quien tenga la
+dirección, pero lleva `noindex` y `robots.txt`, así que no aparece en
+ningún buscador. El paso que falta para cerrarla del todo es el login.
+
+`fotos_originales/` no se sube nunca: ahí está la foto de la checklist
+original, que se queda sólo en la computadora.
