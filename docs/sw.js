@@ -1,7 +1,7 @@
 /* Service worker: cachea todo en la primera visita para que la app abra
  * instantáneo y funcione sin señal. Subir CACHE al publicar cambios. */
 
-const CACHE = "noma-stock-v1";
+const CACHE = "noma-stock-v2";
 
 const ESENCIALES = [
   "./",

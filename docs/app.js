@@ -394,6 +394,16 @@ async function iniciar() {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
+
+  // Le pedimos al celular que no borre el conteo.
+  // Hace falta sobre todo en iPhone: cuando la app se abre desde el
+  // navegador (por ejemplo al apoyar el celular en el tag NFC), iOS borra
+  // los datos de las páginas que no se usan por una semana. Con esto pasa
+  // a tratarlos como los de una app instalada. Si el celular dice que no,
+  // no se rompe nada: sigue funcionando como antes.
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(function () {});
+  }
 }
 
 iniciar();
