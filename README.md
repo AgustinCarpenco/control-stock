@@ -1,46 +1,95 @@
-# 📦 Control de Stock — Fase 1
+# 📦 Control de Stock — NOMA Projects
 
-App móvil para hacer el control de stock, calcular qué pedir y generar
-el Excel + mail para el jefe automáticamente.
+App para hacer el control de stock de productos de limpieza desde el celular.
+Se cargan las cantidades, la app calcula qué hay que pedir y genera el Excel
+con el mismo formato que la checklist oficial, más el texto del mail.
 
-## Estructura
+Se instala en el celular como una app más y **funciona sin conexión**: lo que
+vas contando se guarda en el teléfono, así que si se cae la señal o se cierra
+la app, no se pierde nada.
+
+## Qué hay en cada carpeta
+
 ```
-proyecto/
-├── app.py            ← la app (Streamlit)
-├── productos.xlsx    ← archivo maestro: productos, mínimos, ideales, fotos
-├── fotos/            ← imágenes de los productos (.jpg)
-├── controles/        ← acá se guarda cada control realizado
-└── requirements.txt
+inventario_noma/
+│
+├── docs/                    ← LA APP (esta carpeta es la que se publica)
+│   ├── index.html           la pantalla
+│   ├── estilos.css          los colores y el diseño
+│   ├── calculos.js          las cuentas: qué falta, qué pedir, el mail
+│   ├── app.js               dibuja la pantalla y arma el Excel
+│   ├── sw.js                hace que la app ande sin conexión
+│   ├── manifest.json        hace que se instale como app
+│   ├── exceljs.min.js       librería que arma el Excel
+│   ├── productos.json       los 20 productos (se genera, no se edita a mano)
+│   ├── icono-*.png          el ícono que queda en el celular
+│   └── fotos/               copia de fotos/
+│
+├── productos.xlsx           ← ESTE SÍ SE EDITA: productos, mínimos, ideales
+├── fotos/                   la foto de cada producto
+├── fotos_originales/        las fotos como salen del celular (.HEIC)
+├── fotos_web/               las fotos convertidas, todavía sin asignar
+│
+├── construir_maestro.py     rehace productos.xlsx desde cero
+├── convertir_fotos.py       pasa las fotos del celular a .jpg chicos
+├── generar_datos.py         pasa el Excel y las fotos a docs/
+├── generar_iconos.py        dibuja el ícono de la app
+│
+└── probar.js                comprueba que las cuentas den bien
 ```
 
-## Cómo ejecutarla (en VS Code)
-1. Abrir la carpeta del proyecto en VS Code.
-2. En la terminal:
+## Para verla
+
+```bash
+python3 -m http.server 8777 --directory docs
+```
+
+Y entrar a http://localhost:8777
+
+Para verla en el celular, con los dos en la misma WiFi: buscá la IP de la
+computadora con `ipconfig getifaddr en0` y entrá desde el celular a
+`http://ESA-IP:8777`.
+
+## Para comprobar que todo sigue bien
+
+```bash
+node probar.js
+```
+
+Son 31 comprobaciones de las cuentas y de los datos. Si alguna sale con ✗,
+algo se rompió. No hace falta instalar nada.
+
+## Cambiar productos, mínimos o ideales
+
+1. Abrir `productos.xlsx` (hoja **Productos**) y editar.
+2. `python3 generar_datos.py`
+3. `node probar.js` para confirmar que quedó bien.
+
+## Agregar la foto de un producto
+
+1. Copiar las fotos del celular a `fotos_originales/`.
+2. `python3 convertir_fotos.py` → quedan en `fotos_web/`.
+3. Mirar cuál es cuál y copiarla a `fotos/` con el nombre que figura en la
+   columna **Foto** del Excel. Por ejemplo:
+   ```bash
+   cp fotos_web/IMG_2050.jpg fotos/rinse-aid.jpg
    ```
-   pip install -r requirements.txt
-   streamlit run app.py
-   ```
-3. Se abre en el navegador en `http://localhost:8501`.
+4. `python3 generar_datos.py`
 
-## Verla en el celular (misma WiFi)
-Al ejecutar `streamlit run app.py`, la terminal muestra una **Network URL**
-(ej: `http://192.168.1.34:8501`). Abrí esa dirección en el navegador del
-celular y listo.
+Si un producto todavía no tiene foto, la app muestra un 📦 y anda igual.
 
-## Asignar fotos a productos
-En `productos.xlsx`, columna **"Foto (nombre de archivo)"**, escribí el
-nombre del archivo que está en la carpeta `fotos/` (ej: `IMG_2005.jpg`).
-Si un producto no tiene foto, la app muestra un ícono 📦.
+## De dónde salen los datos
 
-## Flujo de uso
-1. Abrís la app → aparecen todos los productos con su foto.
-2. Cargás cuántos hay de cada uno → la app te avisa al instante si está
-   bajo mínimo (rojo) o si hay que pedir (amarillo).
-3. Ponés tu nombre → **Finalizar control**.
-4. La app genera:
-   - El Excel del control (mismo formato que la planilla original) en `controles/`
-   - El mail redactado en inglés listo para copiar y enviar.
+De la checklist oficial **NOMA PROJECTS · Edition 1 · Validation 14-07-2026**
+(la foto está en `fotos_originales/IMG_2016.HEIC`). Son 20 productos.
 
-## Próximas fases
-- **Fase 2:** publicar online (Streamlit Cloud) + tag NFC.
-- **Fase 3:** envío automático del mail y sincronización con el Excel del jefe.
+El Excel que genera la app copia ese formato: mismo encabezado, mismas
+columnas, y las filas que están por debajo del mínimo salen en rojo.
+
+## Lo que falta
+
+- [ ] Las fotos de: Rinse aid, P3-oxonia active S, Mip HP, Stabicip OXI,
+      Horolith N2, Ultraclean ECO, Dishwash salt, Drain cleaner,
+      Red pill Rational, Blue pill Rational
+- [ ] Que el mail salga solo (Google Apps Script)
+- [ ] Publicarla en internet y grabar el tag NFC

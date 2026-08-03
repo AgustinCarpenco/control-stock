@@ -1,0 +1,4 @@
+# Esta app es de uso interno. No queremos que aparezca en Google
+# ni en ningún otro buscador.
+User-agent: *
+Disallow: /

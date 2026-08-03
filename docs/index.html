@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Control de Stock — NOMA</title>
+  <!-- Uso interno: que ningún buscador la indexe. -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1f4e78">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Stock">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <div class="logo">N</div>
+    <div>
+      <h1>Cleaning products checklist</h1>
+      <div class="sub" id="sub">NOMA Projects · Edition 1</div>
+    </div>
+  </div>
+  <div class="barra-progreso"><div id="barra"></div></div>
+  <div class="progreso-texto">
+    <span id="progreso">0 de 0 cargados</span>
+    <span id="alertas"></span>
+  </div>
+</header>
+
+<main id="lista"></main>
+
+<div class="pie" id="pie">
+  <div class="pie-interno">
+    <input type="text" id="controlador" placeholder="Tu nombre" autocomplete="name" enterkeyhint="done">
+    <button class="btn" id="finalizar" disabled>Finalizar</button>
+  </div>
+</div>
+
+<section class="resumen oculto" id="resumen"></section>
+
+<div class="chip-offline" id="chip">Sin conexión — el conteo se guarda igual</div>
+
+<script src="exceljs.min.js"></script>
+<script src="calculos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,3 +1,9 @@
 controles/
+fotos_originales/
 __pycache__/
+.venv/
 .DS_Store
+node_modules/
+fotos_web/
+ejemplo-control.xlsx
+~$*
