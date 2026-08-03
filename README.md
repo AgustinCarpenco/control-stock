@@ -35,7 +35,8 @@ inventario_noma/
 ├── generar_datos.py         pasa el Excel y las fotos a docs/
 ├── generar_iconos.py        dibuja el ícono de la app
 │
-└── probar.js                comprueba que las cuentas den bien
+├── probar.js                comprueba que las cuentas den bien
+└── probar_sw.mjs            comprueba que aguante quedarse sin señal
 ```
 
 ## Para verla
@@ -90,6 +91,12 @@ De la checklist oficial **NOMA PROJECTS · Edition 1 · Validation 14-07-2026**
 El Excel que genera la app copia ese formato: mismo encabezado, mismas
 columnas, y las filas que están por debajo del mínimo salen en rojo.
 
+## Dónde está publicada
+
+En https://control-stock.agustin-carpenco.workers.dev, en Cloudflare.
+Se publica sola con cada `git push`: `wrangler.jsonc` le dice que la app
+está en `docs/`.
+
 ## Lo que falta
 
 - [ ] Sacar las fotos de: Rinse aid, P3-oxonia active S, Mip HP,
@@ -97,18 +104,33 @@ columnas, y las filas que están por debajo del mínimo salen en rojo.
       Drain cleaner, Red pill Rational, Blue pill Rational
 - [ ] Recortarles el fondo a todas las fotos para que quede sólo el
       envase. Además de quedar más prolijo, evita que se vea el depósito
-      de fondo en una página que está publicada en internet.
-- [ ] Poner un login adelante (Cloudflare Access) para que entre sólo
-      quien queramos
+      de fondo en la página publicada.
 - [ ] Que el mail salga solo (Google Apps Script)
-- [ ] Grabar el tag NFC
+
+Ya hechos: el login, la publicación y el tag NFC.
 
 ## Sobre la privacidad
 
 El repositorio es **privado**: el código, el Excel y las fotos no se ven
-desde afuera. La app publicada sí es accesible para quien tenga la
-dirección, pero lleva `noindex` y `robots.txt`, así que no aparece en
-ningún buscador. El paso que falta para cerrarla del todo es el login.
+desde afuera.
+
+La app publicada está detrás de **Cloudflare Access**: entra sólo quien
+figure en la lista de mails autorizados, con un código de un solo uso.
+Además lleva `noindex` y `robots.txt`, así que no aparece en buscadores.
 
 `fotos_originales/` no se sube nunca: ahí está la foto de la checklist
 original, que se queda sólo en la computadora.
+
+## Sobre el iPhone
+
+Dos cosas de iOS que conviene tener presentes:
+
+**El tag NFC abre el navegador, no la app instalada.** iOS no sabe mandar
+un link a una app de la pantalla de inicio. Y como las dos guardan los
+datos por separado, conviene usar siempre la misma puerta de entrada: o
+el tag, o el ícono, pero no las dos.
+
+**Tiene que ser Safari.** Chrome en iPhone no soporta el mecanismo que
+hace funcionar la app sin conexión — Apple sólo lo habilita en Safari y
+en las apps instaladas. Si el navegador por defecto es Chrome, la app
+anda pero no abre sin señal. En Android no pasa nada de esto.
