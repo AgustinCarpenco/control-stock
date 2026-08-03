@@ -1,0 +1,15 @@
+// Configuración de Cloudflare: le dice dónde está la app.
+//
+// Sin este archivo hay que configurar la carpeta a mano en el panel de
+// Cloudflare, y es fácil equivocarse. Teniéndolo acá, cada vez que se hace
+// push la app se vuelve a publicar sola y siempre desde la carpeta correcta.
+{
+  "name": "control-stock",
+  "compatibility_date": "2026-08-03",
+
+  // La app está en docs/. Es lo único que se publica: el Excel maestro,
+  // las fotos originales y los scripts de Python NO se suben al sitio.
+  "assets": {
+    "directory": "./docs"
+  }
+}
