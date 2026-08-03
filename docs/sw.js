@@ -1,7 +1,7 @@
 /* Service worker: cachea todo en la primera visita para que la app abra
  * instantáneo y funcione sin señal. Subir CACHE al publicar cambios. */
 
-const CACHE = "noma-stock-v2";
+const CACHE = "noma-stock-v3";
 
 const ESENCIALES = [
   "./",
@@ -15,12 +15,33 @@ const ESENCIALES = [
   "robots.txt",
 ];
 
+/* Al instalarse guarda todo: los archivos de la app y TAMBIÉN las fotos.
+ *
+ * Las fotos hay que guardarlas acá a propósito. Antes se guardaban recién
+ * cuando aparecían en pantalla, y como la lista carga las imágenes a medida
+ * que se baja, las de más abajo nunca se pedían: sin conexión salían vacías.
+ *
+ * La lista de fotos sale de productos.json, así que cuando se agregue una
+ * foto nueva se guarda sola, sin tocar este archivo. */
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) => c.addAll(ESENCIALES))
-      .then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(ESENCIALES);
+
+      try {
+        const datos = await (await fetch("productos.json")).json();
+        const fotos = datos.productos
+          .filter((p) => p.foto)
+          .map((p) => "fotos/" + p.foto);
+        await cache.addAll(fotos);
+      } catch (error) {
+        // Si alguna foto falla no abortamos la instalación: la app tiene que
+        // quedar utilizable igual. Esas fotos se guardan cuando se vean.
+      }
+
+      await self.skipWaiting();
+    })()
   );
 });
 
