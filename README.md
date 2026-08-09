@@ -33,7 +33,7 @@ inventario_noma/
 ├── construir_maestro.py     rehace productos.xlsx desde cero
 ├── convertir_fotos.py       pasa las fotos del celular a .jpg chicos
 ├── generar_datos.py         pasa el Excel y las fotos a docs/
-├── generar_iconos.py        dibuja el ícono de la app
+├── generar_iconos.py        dibuja el ícono de la app (el logo de NOMA)
 │
 ├── probar.js                comprueba que las cuentas den bien
 └── probar_sw.mjs            comprueba que aguante quedarse sin señal
@@ -97,6 +97,23 @@ De la checklist oficial **NOMA PROJECTS · Edition 1 · Validation 14-07-2026**
 
 El Excel que genera la app copia ese formato: mismo encabezado, mismas
 columnas, y las filas que están por debajo del mínimo salen en rojo.
+
+## El logo
+
+La casita de NOMA aparece en dos lados: el ícono que queda en la pantalla del
+celular y el encabezado de la app.
+
+El logo original (`fotos_originales/logo_noma.jpg`) mide 200x200 px, muy chico
+para el ícono de 512. Así que en vez de agrandarlo —que se vería borroso— está
+vuelto a dibujar con sus mismas medidas, en dos lados:
+
+- `generar_iconos.py`, para las cuatro imágenes del ícono. Correr
+  `python3 generar_iconos.py` si alguna vez cambia el diseño.
+- `docs/index.html`, dentro del `<svg class="logo">` del encabezado. Va escrito
+  ahí adentro a propósito: es un archivo menos que bajar, que es un problema
+  menos cuando no hay señal.
+
+Si el logo llega a cambiar, hay que tocar los dos.
 
 ## Dónde está publicada
 

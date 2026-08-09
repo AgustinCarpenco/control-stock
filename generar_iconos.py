@@ -1,65 +1,62 @@
 """
 Genera los íconos de la app (el cuadradito que queda en la pantalla del celular).
 
+Es el logo de NOMA: la casita blanca sobre el cuadrado azul. En vez de agrandar
+la foto del logo —que es chica y se vería borrosa— se vuelve a dibujar acá con
+las medidas del original, así sale nítido en cualquier tamaño.
+
 Ejecutar sólo si cambia el diseño del ícono:  python3 generar_iconos.py
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 DOCS = Path(__file__).parent / "docs"
-AZUL = (31, 78, 120)
+AZUL = (13, 47, 144)      # el azul del logo, medido sobre fotos_originales/logo_noma.jpg
 BLANCO = (255, 255, 255)
 
-FUENTES = [
-    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    "/System/Library/Fonts/Helvetica.ttc",
+# El logo original mide 200x200 px. Estos son los vértices del contorno de la
+# casita sobre esa cuadrícula, en el orden en que se recorren. Se dibuja de una
+# sola pasada: la puerta es un hueco del mismo contorno, no una figura aparte.
+LADO_ORIGINAL = 200
+CASA = [
+    ( 91,  58),  # techo: la punta va cortada plana, este es el lado izquierdo
+    (109,  58),  # techo: el lado derecho de esa punta
+    (137,  92),  # alero derecho
+    (137, 137),  # esquina de abajo a la derecha
+    (108, 137),  # puerta: jamba derecha, abajo
+    (108, 108),  # puerta: jamba derecha, arriba
+    ( 92, 108),  # puerta: jamba izquierda, arriba
+    ( 92, 137),  # puerta: jamba izquierda, abajo
+    ( 63, 137),  # esquina de abajo a la izquierda
+    ( 63,  92),  # alero izquierdo, y de acá vuelve a la punta del techo
 ]
 
 
-def fuente(tam: int) -> ImageFont.FreeTypeFont:
-    for ruta in FUENTES:
-        if Path(ruta).exists():
-            try:
-                return ImageFont.truetype(ruta, tam)
-            except OSError:
-                continue
-    return ImageFont.load_default()
-
-
 def icono(lado: int, margen: float = 0.0) -> Image.Image:
-    """Cuadrado azul con una 'N' blanca. margen>0 deja aire para el recorte
-    circular que hace Android (íconos 'maskable')."""
-    img = Image.new("RGB", (lado, lado), AZUL)
-    d = ImageDraw.Draw(img)
+    """Cuadrado azul con la casita blanca.
 
-    escala = 1 - margen
-    tam = int(lado * 0.50 * escala)
-    f = fuente(tam)
+    margen>0 achica la casita para dejar aire: Android recorta los íconos
+    'maskable' en redondo y se comería las puntas.
 
-    alto_barra = max(2, int(lado * 0.035 * escala))
-    hueco = int(lado * 0.055 * escala)
+    Se dibuja 4 veces más grande y después se achica, porque Pillow traza los
+    polígonos con el borde escalonado. Al achicar, los diagonales del techo
+    quedan suaves."""
+    escala = 4
+    grande = lado * escala
+    img = Image.new("RGB", (grande, grande), AZUL)
 
-    caja = d.textbbox((0, 0), "N", font=f)
-    ancho_n = caja[2] - caja[0]
-    alto_n = caja[3] - caja[1]
+    paso = grande / LADO_ORIGINAL * (1 - margen)
+    centro = grande / 2
+    puntos = [
+        (centro + (x - LADO_ORIGINAL / 2) * paso,
+         centro + (y - LADO_ORIGINAL / 2) * paso)
+        for x, y in CASA
+    ]
+    ImageDraw.Draw(img).polygon(puntos, fill=BLANCO)
 
-    # La letra y el subrayado se centran como un solo bloque.
-    alto_bloque = alto_n + hueco + alto_barra
-    top_bloque = (lado - alto_bloque) / 2
-
-    d.text((( lado - ancho_n) / 2 - caja[0], top_bloque - caja[1]), "N", font=f, fill=BLANCO)
-
-    ancho_barra = int(ancho_n * 0.92)
-    izq = (lado - ancho_barra) // 2
-    top = int(top_bloque + alto_n + hueco)
-    d.rounded_rectangle(
-        [izq, top, izq + ancho_barra, top + alto_barra],
-        radius=alto_barra // 2,
-        fill=BLANCO,
-    )
-    return img
+    return img.resize((lado, lado), Image.LANCZOS)
 
 
 def main() -> None:

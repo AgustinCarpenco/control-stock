@@ -45,12 +45,9 @@ header {
 .marca { display: flex; align-items: center; gap: 10px; }
 .marca h1 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
 .marca .sub { font-size: .74rem; opacity: .72; margin-top: 1px; }
-.logo {
-  width: 30px; height: 30px; flex: none;
-  border-radius: 7px; background: #fff;
-  display: grid; place-items: center;
-  color: var(--azul); font-weight: 800; font-size: .82rem;
-}
+/* El logo va en blanco directamente sobre el azul del encabezado, igual que
+   la marca original. El alto manda; el ancho sale solo de la proporción. */
+.logo { height: 30px; width: auto; flex: none; fill: #fff; }
 
 .barra-progreso {
   margin-top: 12px; height: 5px; border-radius: 3px;
