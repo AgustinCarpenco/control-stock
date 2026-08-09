@@ -12,11 +12,16 @@ const productos = JSON.parse(
   fs.readFileSync(path.join(BASE, "docs", "productos.json"), "utf8")
 );
 
-// Cuántas fotos y qué nombre de caché esperar los sacamos de los archivos de
-// verdad, así agregar una foto o cambiar la versión no rompe las pruebas.
+// Cuántas fotos, cuántos archivos de la app y qué nombre de caché esperar los
+// sacamos de los archivos de verdad, así agregar una foto, sumar un archivo a
+// la app o cambiar la versión no rompe las pruebas.
+const textoSW = fs.readFileSync(SW, "utf8");
 const CUANTAS_FOTOS = productos.productos.filter((p) => p.foto).length;
-const CUANTOS_ESENCIALES = 8;
-const NOMBRE_CACHE = fs.readFileSync(SW, "utf8").match(/const CACHE = "(.+?)"/)[1];
+const NOMBRE_CACHE = textoSW.match(/const CACHE = "(.+?)"/)[1];
+const CUANTOS_ESENCIALES = textoSW
+  .match(/const ESENCIALES = \[([\s\S]*?)\];/)[1]
+  .split("\n")
+  .filter((linea) => linea.includes('"')).length;
 
 let fallos = 0;
 const check = (ok, msg) => { if (!ok) fallos++; console.log(`${ok ? "✓" : "✗"} ${msg}`); };

@@ -14,6 +14,7 @@ const VALIDACION = "14-07-2026";
 // Nombres con los que guardamos las cosas en el teléfono.
 const GUARDADO_CONTEO = "noma.conteo";
 const GUARDADO_NOMBRE = "noma.nombre";
+const GUARDADO_MAIL = "noma.mail";
 
 let productos = [];   // se carga desde productos.json
 let conteo = {};      // { "Klorin": 3, ... }
@@ -280,6 +281,70 @@ function descargar(contenido, nombreArchivo) {
   }, 1000);
 }
 
+// -------------------------------------------------------------- mandar mail ---
+
+/* ¿Está configurado el envío automático?
+ *
+ * Si config.js está vacío, la app no muestra el casillero para enviar: deja
+ * el texto del mail para copiar y pegar, que es como venía andando. Así nunca
+ * queda un botón que no hace nada. */
+function sePuedeEnviar() {
+  return (
+    typeof CONFIG !== "undefined" &&
+    !!CONFIG.ENVIAR_URL &&
+    !!CONFIG.ENVIAR_CLAVE
+  );
+}
+
+/** Comprobación mínima: que tenga un arroba y un punto después. */
+function pareceMail(texto) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto);
+}
+
+/* El Excel es un archivo, y adentro de un mensaje sólo viaja texto. Esto lo
+ * convierte a texto (base64); del otro lado, el script de Google lo vuelve a
+ * armar como archivo.
+ *
+ * Va de a tandas porque pasarle el archivo entero de una vez a
+ * String.fromCharCode revienta en los archivos grandes. */
+function aBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const TANDA = 8192;
+  let texto = "";
+  for (let i = 0; i < bytes.length; i += TANDA) {
+    texto += String.fromCharCode.apply(null, bytes.subarray(i, i + TANDA));
+  }
+  return btoa(texto);
+}
+
+/** Le pide al script de Google que mande el mail. Si algo sale mal, avisa. */
+async function mandarElMail(para, asunto, texto, excel, nombreArchivo) {
+  const respuesta = await fetch(CONFIG.ENVIAR_URL, {
+    method: "POST",
+    // Se manda como texto plano a propósito. Si le decimos que es "json", el
+    // navegador hace antes una pregunta de permiso que Apps Script no sabe
+    // contestar, y el envío falla sin llegar a intentarse.
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      clave: CONFIG.ENVIAR_CLAVE,
+      para: para,
+      asunto: asunto,
+      texto: texto,
+      excel: aBase64(excel),
+      nombreArchivo: nombreArchivo,
+    }),
+  });
+
+  if (!respuesta.ok) {
+    throw new Error("Google contestó con un error (" + respuesta.status + ")");
+  }
+
+  const resultado = await respuesta.json();
+  if (!resultado.ok) {
+    throw new Error(resultado.error || "No se pudo enviar.");
+  }
+}
+
 // ------------------------------------------------------------------ resumen ---
 
 async function finalizar() {
@@ -320,6 +385,23 @@ async function finalizar() {
       ? '<div class="bloque"><h2>Hay que pedir</h2><ul class="lista-pedido">' + filas + "</ul></div>"
       : '<div class="aviso ok">No hay nada para pedir: todo está en el ideal o por encima.</div>';
 
+  // El casillero para enviar sólo aparece si config.js está completo.
+  const mailGuardado =
+    recuperar(GUARDADO_MAIL, "") ||
+    (typeof CONFIG !== "undefined" ? CONFIG.MAIL_POR_DEFECTO : "") || "";
+
+  const bloqueEnviar = sePuedeEnviar()
+    ? '<div class="bloque"><h2>Mandar el control</h2>' +
+        '<div class="enviar">' +
+          '<input type="text" id="para" inputmode="email" autocomplete="email" ' +
+            'placeholder="mail del jefe" enterkeyhint="send" ' +
+            'value="' + textoSeguro(mailGuardado) + '">' +
+          '<button class="btn ancho" id="enviar">Enviar con el Excel adjunto</button>' +
+          '<div class="estado" id="estado"></div>' +
+        "</div>" +
+      "</div>"
+    : "";
+
   buscar("resumen").innerHTML =
     '<div class="tarjetas">' +
       '<div class="tarjeta"><div class="n">' + pedir.length +
@@ -329,10 +411,12 @@ async function finalizar() {
     "</div>" +
     avisoConteo +
     bloquePedido +
+    bloqueEnviar +
     '<div class="bloque"><h2>Mail para el jefe</h2>' +
       '<pre class="mail">' + textoSeguro(mail) + "</pre></div>" +
     '<div class="acciones">' +
-      '<button class="btn ancho" id="descargar">Descargar el Excel</button>' +
+      '<button class="btn ancho' + (sePuedeEnviar() ? " gris" : "") + '" id="descargar">' +
+        "Descargar el Excel</button>" +
       '<button class="btn ancho gris" id="copiar">Copiar el texto del mail</button>' +
       '<button class="btn ancho gris" id="nuevo">Empezar un control nuevo</button>' +
     "</div>";
@@ -343,6 +427,74 @@ async function finalizar() {
   buscar("descargar").addEventListener("click", function () {
     descargar(contenidoExcel, nombreArchivo);
   });
+
+  if (sePuedeEnviar()) {
+    const boton = buscar("enviar");
+    const casilla = buscar("para");
+    const estado = buscar("estado");
+
+    const avisar = function (clase, texto) {
+      estado.className = "estado " + clase;
+      estado.textContent = texto;
+    };
+
+    /* Traduce los errores del navegador a algo que se entienda.
+     *
+     * "Failed to fetch" (Chrome) y "Load failed" (Safari) son el mismo caso:
+     * no se pudo ni hablar con Google. Casi siempre es la señal, pero también
+     * pasa si la dirección de config.js quedó mal escrita. */
+    const enCriollo = function (error) {
+      const m = error.message || "";
+      if (m === "Failed to fetch" || m === "Load failed") {
+        return "no se pudo hablar con Google. Puede ser la señal, o que la " +
+               "dirección de config.js esté mal.";
+      }
+      return m.endsWith(".") ? m.toLowerCase() : m.toLowerCase() + ".";
+    };
+
+    boton.addEventListener("click", async function () {
+      const para = casilla.value.trim();
+
+      if (!pareceMail(para)) {
+        avisar("mal", "Revisá la dirección: no parece un mail.");
+        casilla.focus();
+        return;
+      }
+      if (!navigator.onLine) {
+        avisar("mal", "Sin señal. Descargá el Excel y mandalo cuando vuelva.");
+        return;
+      }
+
+      // Se guarda antes de intentar: si el envío falla, al menos no hay que
+      // volver a escribir la dirección.
+      guardar(GUARDADO_MAIL, para);
+
+      boton.disabled = true;
+      boton.textContent = "Enviando…";
+      avisar("", "");
+
+      try {
+        await mandarElMail(
+          para,
+          "Stock check " + fecha + " — NOMA Projects",
+          mail,
+          contenidoExcel,
+          nombreArchivo
+        );
+        boton.textContent = "Enviado ✓";
+        avisar("bien", "Le llegó a " + para + ", con el Excel adjunto.");
+      } catch (error) {
+        boton.disabled = false;
+        boton.textContent = "Reintentar el envío";
+        avisar(
+          "mal",
+          "No se pudo enviar: " + enCriollo(error) +
+            "\nEl conteo no se perdió. Podés reintentar, o descargar el Excel " +
+            "y mandarlo a mano."
+        );
+      }
+    });
+  }
 
   buscar("copiar").addEventListener("click", async function (evento) {
     const boton = evento.target;

@@ -6,7 +6,7 @@
  * una app a la que le falte una foto que una app que no abre.
  */
 
-const CACHE = "noma-stock-v5";
+const CACHE = "noma-stock-v6";
 
 // Sin estos archivos la app no funciona.
 const ESENCIALES = [
@@ -15,6 +15,7 @@ const ESENCIALES = [
   "estilos.css",
   "calculos.js",
   "app.js",
+  "config.js",
   "exceljs.min.js",
   "productos.json",
   "manifest.json",

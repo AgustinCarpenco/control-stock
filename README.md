@@ -22,6 +22,7 @@ inventario_noma/
 │   ├── manifest.json        hace que se instale como app
 │   ├── exceljs.min.js       librería que arma el Excel
 │   ├── productos.json       los 20 productos (se genera, no se edita a mano)
+│   ├── config.js            ← adónde manda el mail (ver "Mandar el mail solo")
 │   ├── icono-*.png          el ícono que queda en el celular
 │   └── fotos/               copia de fotos/
 │
@@ -29,6 +30,8 @@ inventario_noma/
 ├── fotos/                   la foto de cada producto
 ├── fotos_originales/        las fotos como salen del celular (.HEIC)
 ├── fotos_web/               las fotos convertidas, todavía sin asignar
+│
+├── enviar_mail.gs           el que manda el mail, va pegado en Google
 │
 ├── construir_maestro.py     rehace productos.xlsx desde cero
 ├── convertir_fotos.py       pasa las fotos del celular a .jpg chicos
@@ -115,6 +118,58 @@ vuelto a dibujar con sus mismas medidas, en dos lados:
 
 Si el logo llega a cambiar, hay que tocar los dos.
 
+## Mandar el mail solo
+
+Al terminar el control, la app puede mandarle el mail al jefe con el Excel
+adjunto, sin abrir la app de Mail ni copiar nada.
+
+Hace falta configurarlo una vez. **Mientras no esté configurado la app anda
+igual**: en vez del casillero para enviar muestra el texto para copiar y
+pegar, como siempre.
+
+Un teléfono no puede mandar un mail solo. Por eso el envío lo hace un script
+que vive en Google (`enviar_mail.gs`) y manda desde tu propia cuenta.
+
+### Los pasos
+
+1. Abrir [script.google.com](https://script.google.com) → **Nuevo proyecto**.
+2. Borrar lo que venga y pegar todo el contenido de `enviar_mail.gs`.
+3. En la línea de `CLAVE`, cambiar el texto por una clave larga inventada.
+   No es una contraseña seria: sirve para que si alguien averigua la
+   dirección del script, igual no pueda usarla para mandar mails.
+4. **Implementar → Nueva implementación** → tipo **Aplicación web**.
+   - *Ejecutar como*: **Yo**
+   - *Quién tiene acceso*: **Cualquier usuario**
+5. Google pide permiso para mandar mails en tu nombre. Hay que dárselo.
+6. Copiar la dirección que queda, la que termina en `/exec`.
+7. Pegarla en el navegador. Tiene que contestar
+   `{"ok":true,"mensaje":"El enviador de mails está andando."}`.
+   Si contesta otra cosa, algo del paso 4 quedó mal.
+8. Llenar `docs/config.js` con esa dirección, la misma clave del paso 3, y el
+   mail del jefe.
+9. `git push`. Listo.
+
+Lo de *Cualquier usuario* del paso 4 suena peor de lo que es: sin la clave el
+script no manda nada, y la clave sólo está adentro de la app, que está detrás
+de Cloudflare Access.
+
+### Si algo falla
+
+La app avisa en la misma pantalla y **nunca pierde el conteo**: se puede
+reintentar, o descargar el Excel y mandarlo a mano.
+
+| Lo que dice | Qué pasó |
+|---|---|
+| Sin señal | Estás sin conexión. El envío necesita internet. |
+| No se pudo hablar con Google | La señal, o la dirección de `config.js` mal escrita. |
+| La clave no coincide | La de `config.js` y la de `enviar_mail.gs` son distintas. |
+
+Ojo con una: si algún día editás el script en Google, hay que hacer **Nueva
+implementación** otra vez. Si sólo guardás, la dirección `/exec` sigue
+sirviendo la versión vieja.
+
+Gmail deja mandar 100 mails por día, así que no es un problema acá.
+
 ## Dónde está publicada
 
 En https://control-stock.agustin-carpenco.workers.dev, en Cloudflare.
@@ -126,7 +181,9 @@ está en `docs/`.
 - [ ] Recortarles el fondo a todas las fotos para que quede sólo el
       envase. Además de quedar más prolijo, evita que se vea el depósito
       de fondo en la página publicada.
-- [ ] Que el mail salga solo (Google Apps Script)
+- [ ] Configurar el Apps Script para que el mail salga solo (los pasos están
+      en "Mandar el mail solo"). El código ya está hecho y probado; falta
+      publicarlo en tu cuenta de Google y llenar `docs/config.js`.
 
 Ya hechos: el login, la publicación, el tag NFC y las fotos de los 20
 productos.
