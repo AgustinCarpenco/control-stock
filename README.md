@@ -83,6 +83,13 @@ la app siga abriendo con lo que ya tenía guardado, en vez de quedar rota.
 
 Si un producto todavía no tiene foto, la app muestra un 📦 y anda igual.
 
+Ojo con dos nombres que no coinciden con la etiqueta del envase:
+
+- **Ultraclean ECO** → el bidón dice *PrimeSource · Maskinopvask u/klor Alu*.
+  Además la checklist lo anota como 20L y el envase es de 10 L.
+- **Red / Blue pill Rational** → las etiquetas dicen *Cleaner tab P-free*
+  (la roja) y *Care tabs* (la azul).
+
 ## De dónde salen los datos
 
 De la checklist oficial **NOMA PROJECTS · Edition 1 · Validation 14-07-2026**
@@ -99,15 +106,13 @@ está en `docs/`.
 
 ## Lo que falta
 
-- [ ] Sacar las fotos de: Rinse aid, P3-oxonia active S, Mip HP,
-      Stabicip OXI, Horolith N2, Ultraclean ECO, Dishwash salt,
-      Drain cleaner, Red pill Rational, Blue pill Rational
 - [ ] Recortarles el fondo a todas las fotos para que quede sólo el
       envase. Además de quedar más prolijo, evita que se vea el depósito
       de fondo en la página publicada.
 - [ ] Que el mail salga solo (Google Apps Script)
 
-Ya hechos: el login, la publicación y el tag NFC.
+Ya hechos: el login, la publicación, el tag NFC y las fotos de los 20
+productos.
 
 ## Sobre la privacidad
 

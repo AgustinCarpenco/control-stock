@@ -12,6 +12,12 @@ const productos = JSON.parse(
   fs.readFileSync(path.join(BASE, "docs", "productos.json"), "utf8")
 );
 
+// Cuántas fotos y qué nombre de caché esperar los sacamos de los archivos de
+// verdad, así agregar una foto o cambiar la versión no rompe las pruebas.
+const CUANTAS_FOTOS = productos.productos.filter((p) => p.foto).length;
+const CUANTOS_ESENCIALES = 8;
+const NOMBRE_CACHE = fs.readFileSync(SW, "utf8").match(/const CACHE = "(.+?)"/)[1];
+
 let fallos = 0;
 const check = (ok, msg) => { if (!ok) fallos++; console.log(`${ok ? "✓" : "✗"} ${msg}`); };
 
@@ -81,12 +87,14 @@ const respuesta = (opciones = {}) => ({
 });
 
 // ---------------------------------------------------------------------------
-console.log("--- 1. todo bien: guarda la app y las 10 fotos ---");
+console.log(`--- 1. todo bien: guarda la app y las ${CUANTAS_FOTOS} fotos ---`);
 {
   const { disparar, almacenes } = montar(async () => respuesta());
   await disparar("install");
-  const cache = almacenes.get("noma-stock-v4");
-  check(cache.size === 8 + 10, `guardó ${cache.size} archivos (8 de la app + 10 fotos)`);
+  const cache = almacenes.get(NOMBRE_CACHE);
+  const total = CUANTOS_ESENCIALES + CUANTAS_FOTOS;
+  check(cache.size === total,
+    `guardó ${cache.size} archivos (${CUANTOS_ESENCIALES} de la app + ${CUANTAS_FOTOS} fotos)`);
   check(!!(await cache.match("index.html")), "index.html quedó guardado");
   check(!!(await cache.match("fotos/klorin.jpg")), "las fotos quedaron guardadas");
 }
@@ -99,8 +107,10 @@ console.log("\n--- 2. una foto no baja: el resto se guarda igual ---");
     return respuesta();
   });
   await disparar("install");
-  const cache = almacenes.get("noma-stock-v4");
-  check(cache.size === 17, `guardó ${cache.size} de 18 (falta sólo la que falló)`);
+  const cache = almacenes.get(NOMBRE_CACHE);
+  const total = CUANTOS_ESENCIALES + CUANTAS_FOTOS;
+  check(cache.size === total - 1,
+    `guardó ${cache.size} de ${total} (falta sólo la que falló)`);
   check(!!(await cache.match("index.html")), "la app quedó completa igual");
   check(!(await cache.match("fotos/blue-towel.jpg")), "la foto que falló no se guardó");
 }
@@ -110,7 +120,7 @@ console.log("\n--- 3. la sesión del login vencida devuelve un redirect ---");
 {
   const { disparar, almacenes } = montar(async () => respuesta({ redirected: true }));
   await disparar("install");
-  const cache = almacenes.get("noma-stock-v4");
+  const cache = almacenes.get(NOMBRE_CACHE);
   check(cache.size === 0, "no guardó nada: no se guarda la pantalla de login");
 }
 
@@ -140,7 +150,7 @@ console.log("\n--- 5. instalación completa: SÍ borra la versión vieja ---");
   await disparar("activate");
 
   check(!almacenes.has("noma-stock-v3"), "la vieja se borró");
-  check(almacenes.has("noma-stock-v4"), "queda sólo la nueva");
+  check(almacenes.has(NOMBRE_CACHE), "queda sólo la nueva");
 }
 
 // ---------------------------------------------------------------------------

@@ -61,7 +61,7 @@
       "formato": "5L carafe",
       "minimo": 2.0,
       "ideal": 4.0,
-      "foto": "",
+      "foto": "rinse-aid.jpg",
       "categoria": "Químicos"
     },
     {
@@ -69,7 +69,7 @@
       "formato": "22kg carafe",
       "minimo": 0.5,
       "ideal": 1.0,
-      "foto": "",
+      "foto": "p3-oxonia-active-s.jpg",
       "categoria": "Químicos"
     },
     {
@@ -77,7 +77,7 @@
       "formato": "26kg carafe",
       "minimo": 1.0,
       "ideal": 2.0,
-      "foto": "",
+      "foto": "mip-hp.jpg",
       "categoria": "Químicos"
     },
     {
@@ -85,7 +85,7 @@
       "formato": "21kg carafe",
       "minimo": 1.0,
       "ideal": 2.0,
-      "foto": "",
+      "foto": "stabicip-oxi.jpg",
       "categoria": "Químicos"
     },
     {
@@ -93,7 +93,7 @@
       "formato": "23kg carafe",
       "minimo": 0.5,
       "ideal": 1.0,
-      "foto": "",
+      "foto": "horolith-n2.jpg",
       "categoria": "Químicos"
     },
     {
@@ -101,7 +101,7 @@
       "formato": "20L carafe",
       "minimo": 1.0,
       "ideal": 2.0,
-      "foto": "",
+      "foto": "ultraclean-eco.jpg",
       "categoria": "Químicos"
     },
     {
@@ -109,7 +109,7 @@
       "formato": "10kg bag",
       "minimo": 10.0,
       "ideal": 30.0,
-      "foto": "",
+      "foto": "dishwash-salt.jpg",
       "categoria": "Químicos"
     },
     {
@@ -141,7 +141,7 @@
       "formato": "1L bottle",
       "minimo": 2.0,
       "ideal": 4.0,
-      "foto": "",
+      "foto": "drain-cleaner.jpg",
       "categoria": "Químicos"
     },
     {
@@ -149,7 +149,7 @@
       "formato": "Bucket",
       "minimo": 1.0,
       "ideal": 2.0,
-      "foto": "",
+      "foto": "red-pill-rational.jpg",
       "categoria": "Químicos"
     },
     {
@@ -157,7 +157,7 @@
       "formato": "Bucket",
       "minimo": 1.0,
       "ideal": 2.0,
-      "foto": "",
+      "foto": "blue-pill-rational.jpg",
       "categoria": "Químicos"
     }
   ]
