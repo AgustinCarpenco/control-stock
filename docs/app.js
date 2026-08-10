@@ -402,6 +402,12 @@ async function finalizar() {
       "</div>"
     : "";
 
+  /* Con el envío andando, copiar el texto a mano ya no hace falta.
+     Si no está configurado sí, porque es la única forma de sacarlo. */
+  const botonCopiar = sePuedeEnviar()
+    ? ""
+    : '<button class="btn ancho gris" id="copiar">Copiar el texto del mail</button>';
+
   buscar("resumen").innerHTML =
     '<div class="tarjetas">' +
       '<div class="tarjeta"><div class="n">' + pedir.length +
@@ -411,15 +417,14 @@ async function finalizar() {
     "</div>" +
     avisoConteo +
     bloquePedido +
-    bloqueEnviar +
     '<div class="bloque"><h2>Mail para el jefe</h2>' +
       '<pre class="mail">' + textoSeguro(mail) + "</pre></div>" +
+    bloqueEnviar +
     '<div class="acciones">' +
-      '<button class="btn ancho' + (sePuedeEnviar() ? " gris" : "") + '" id="descargar">' +
-        "Descargar el Excel</button>" +
-      '<button class="btn ancho gris" id="copiar">Copiar el texto del mail</button>' +
-      '<button class="btn ancho gris" id="nuevo">Empezar un control nuevo</button>' +
-    "</div>";
+      '<button class="btn ancho gris" id="descargar">Descargar el Excel</button>' +
+      botonCopiar +
+    "</div>" +
+    '<button class="enlace" id="nuevo">Empezar un control nuevo</button>';
 
   const contenidoExcel = await armarExcel(nombreControlador, fecha);
   const nombreArchivo = "stock-check_" + new Date().toISOString().slice(0, 10) + ".xlsx";
@@ -496,18 +501,20 @@ async function finalizar() {
     });
   }
 
-  buscar("copiar").addEventListener("click", async function (evento) {
-    const boton = evento.target;
-    try {
-      await navigator.clipboard.writeText(mail);
-      boton.textContent = "Copiado ✓";
-      setTimeout(function () {
-        boton.textContent = "Copiar el texto del mail";
-      }, 1800);
-    } catch (e) {
-      boton.textContent = "No se pudo copiar";
-    }
-  });
+  if (botonCopiar) {
+    buscar("copiar").addEventListener("click", async function (evento) {
+      const boton = evento.target;
+      try {
+        await navigator.clipboard.writeText(mail);
+        boton.textContent = "Copiado ✓";
+        setTimeout(function () {
+          boton.textContent = "Copiar el texto del mail";
+        }, 1800);
+      } catch (e) {
+        boton.textContent = "No se pudo copiar";
+      }
+    });
+  }
 
   buscar("nuevo").addEventListener("click", function () {
     if (!confirm("¿Empezar de cero? Se borra el conteo actual.")) return;

@@ -217,6 +217,15 @@ pre.mail {
 .estado.bien { color: var(--verde); }
 .estado.mal  { color: var(--rojo); }
 
+/* "Empezar un control nuevo" va como enlace chico y no como botón: borra el
+   conteo, así que no tiene que competir con Enviar ni tocarse sin querer. */
+.enlace {
+  display: block; width: 100%; margin-top: 20px;
+  background: none; border: 0; padding: 8px;
+  color: var(--suave); font-size: .82rem; font-family: inherit;
+  text-decoration: underline; cursor: pointer;
+}
+
 /* --------------------------------------------------------------- misc --- */
 
 .chip-offline {
