@@ -1,215 +1,215 @@
-# 📦 Control de Stock — NOMA Projects
+# 📦 Stock Check — NOMA Projects
 
-App para hacer el control de stock de productos de limpieza desde el celular.
-Se cargan las cantidades, la app calcula qué hay que pedir y genera el Excel
-con el mismo formato que la checklist oficial, más el texto del mail.
+App for doing the cleaning products stock check from your phone. You type in
+the amounts, the app works out what has to be ordered and builds the Excel in
+the same format as the official checklist, plus the text of the email.
 
-Se instala en el celular como una app más y **funciona sin conexión**: lo que
-vas contando se guarda en el teléfono, así que si se cae la señal o se cierra
-la app, no se pierde nada.
+It installs on the phone like any other app and **works with no connection**:
+whatever you count is saved on the phone, so if the signal drops or the app is
+closed, nothing is lost.
 
-## Qué hay en cada carpeta
+## What is in each folder
 
 ```
 inventario_noma/
 │
-├── docs/                    ← LA APP (esta carpeta es la que se publica)
-│   ├── index.html           la pantalla
-│   ├── estilos.css          los colores y el diseño
-│   ├── calculos.js          las cuentas: qué falta, qué pedir, el mail
-│   ├── app.js               dibuja la pantalla y arma el Excel
-│   ├── sw.js                hace que la app ande sin conexión
-│   ├── manifest.json        hace que se instale como app
-│   ├── exceljs.min.js       librería que arma el Excel
-│   ├── productos.json       los 20 productos (se genera, no se edita a mano)
-│   ├── config.js            ← adónde manda el mail (ver "Mandar el mail solo")
-│   ├── icono-*.png          el ícono que queda en el celular
-│   └── fotos/               copia de fotos/
+├── docs/                    ← THE APP (this folder is the one published)
+│   ├── index.html           the screen
+│   ├── styles.css           the colours and the layout
+│   ├── calculations.js      the numbers: what is short, what to order, the email
+│   ├── app.js               draws the screen and builds the Excel
+│   ├── sw.js                makes the app work with no connection
+│   ├── manifest.json        makes it install as an app
+│   ├── exceljs.min.js       library that builds the Excel
+│   ├── products.json        the 20 products (generated, not edited by hand)
+│   ├── config.js            ← where the email goes (see "Sending the email on its own")
+│   ├── icon-*.png           the icon that sits on the phone
+│   └── photos/              copy of photos/
 │
-├── productos.xlsx           ← ESTE SÍ SE EDITA: productos, mínimos, ideales
-├── fotos/                   la foto de cada producto
-├── fotos_originales/        las fotos como salen del celular (.HEIC)
-├── fotos_web/               las fotos convertidas, todavía sin asignar
+├── products.xlsx            ← THIS ONE IS EDITED: products, minimums, ideals
+├── photos/                  the photo of each product
+├── original_photos/         the photos straight off the phone (.HEIC)
+├── web_photos/              the converted photos, not assigned yet
 │
-├── enviar_mail.gs           el que manda el mail, va pegado en Google
+├── send_email.gs            the one that sends the email, pasted into Google
 │
-├── construir_maestro.py     rehace productos.xlsx desde cero
-├── convertir_fotos.py       pasa las fotos del celular a .jpg chicos
-├── generar_datos.py         pasa el Excel y las fotos a docs/
-├── generar_iconos.py        dibuja el ícono de la app (el logo de NOMA)
+├── build_master.py          rebuilds products.xlsx from scratch
+├── convert_photos.py        turns the phone photos into small .jpg files
+├── generate_data.py         copies the Excel and the photos into docs/
+├── generate_icons.py        draws the app icon (the NOMA logo)
 │
-├── probar.js                comprueba que las cuentas den bien
-└── probar_sw.mjs            comprueba que aguante quedarse sin señal
+├── test.js                  checks that the numbers come out right
+└── test_sw.mjs              checks that it survives losing the signal
 ```
 
-## Para verla
+## To see it
 
 ```bash
 python3 -m http.server 8777 --directory docs
 ```
 
-Y entrar a http://localhost:8777
+And go to http://localhost:8777
 
-Para verla en el celular, con los dos en la misma WiFi: buscá la IP de la
-computadora con `ipconfig getifaddr en0` y entrá desde el celular a
-`http://ESA-IP:8777`.
+To see it on the phone, with both on the same WiFi: find the computer's IP with
+`ipconfig getifaddr en0` and open `http://THAT-IP:8777` on the phone.
 
-## Para comprobar que todo sigue bien
+## To check everything is still fine
 
 ```bash
-node probar.js      # las cuentas y los datos (31 comprobaciones)
-node probar_sw.mjs  # que la app aguante quedarse sin señal (12 comprobaciones)
+node test.js      # the numbers and the data (31 checks)
+node test_sw.mjs  # that the app survives losing the signal (12 checks)
 ```
 
-Si alguna sale con ✗, algo se rompió. No hace falta instalar nada.
+If any come out with ✗, something broke. Nothing needs installing.
 
-El segundo es importante: comprueba que si algo falla al guardar la app en
-el celular (se corta la señal, una foto no baja, vence la sesión del login)
-la app siga abriendo con lo que ya tenía guardado, en vez de quedar rota.
+The second one matters: it checks that if something fails while saving the app
+onto the phone (the signal drops, a photo does not download, the login session
+expires) the app still opens with whatever it had saved, instead of ending up
+broken.
 
-## Cambiar productos, mínimos o ideales
+## Changing products, minimums or ideals
 
-1. Abrir `productos.xlsx` (hoja **Productos**) y editar.
-2. `python3 generar_datos.py`
-3. `node probar.js` para confirmar que quedó bien.
+1. Open `products.xlsx` (sheet **Products**) and edit.
+2. `python3 generate_data.py`
+3. `node test.js` to confirm it came out right.
 
-## Agregar la foto de un producto
+## Adding a product photo
 
-1. Copiar las fotos del celular a `fotos_originales/`.
-2. `python3 convertir_fotos.py` → quedan en `fotos_web/`.
-3. Mirar cuál es cuál y copiarla a `fotos/` con el nombre que figura en la
-   columna **Foto** del Excel. Por ejemplo:
+1. Copy the phone photos into `original_photos/`.
+2. `python3 convert_photos.py` → they end up in `web_photos/`.
+3. Look at which is which and copy it into `photos/` with the name listed in
+   the **Photo** column of the Excel. For example:
    ```bash
-   cp fotos_web/IMG_2050.jpg fotos/rinse-aid.jpg
+   cp web_photos/IMG_2050.jpg photos/rinse-aid.jpg
    ```
-4. `python3 generar_datos.py`
+4. `python3 generate_data.py`
 
-Si un producto todavía no tiene foto, la app muestra un 📦 y anda igual.
+If a product has no photo yet, the app shows a 📦 and works just the same.
 
-Ojo con dos nombres que no coinciden con la etiqueta del envase:
+Watch out for two names that do not match the label on the container:
 
-- **Ultraclean ECO** → el bidón dice *PrimeSource · Maskinopvask u/klor Alu*.
-  Además la checklist lo anota como 20L y el envase es de 10 L.
-- **Red / Blue pill Rational** → las etiquetas dicen *Cleaner tab P-free*
-  (la roja) y *Care tabs* (la azul).
+- **Ultraclean ECO** → the drum says *PrimeSource · Maskinopvask u/klor Alu*.
+  On top of that the checklist notes it as 20L and the container is 10 L.
+- **Red / Blue pill Rational** → the labels say *Cleaner tab P-free*
+  (the red one) and *Care tabs* (the blue one).
 
-## De dónde salen los datos
+## Where the data comes from
 
-De la checklist oficial **NOMA PROJECTS · Edition 1 · Validation 14-07-2026**
-(la foto está en `fotos_originales/IMG_2016.HEIC`). Son 20 productos.
+From the official checklist **NOMA PROJECTS · Edition 1 · Validation
+14-07-2026** (the photo is in `original_photos/IMG_2016.HEIC`). 20 products.
 
-El Excel que genera la app copia ese formato: mismo encabezado, mismas
-columnas, y las filas que están por debajo del mínimo salen en rojo.
+The Excel the app builds copies that format: same header, same columns, and the
+rows below the minimum come out in red.
 
-## El logo
+## The logo
 
-La casita de NOMA aparece en dos lados: el ícono que queda en la pantalla del
-celular y el encabezado de la app.
+The NOMA house shows up in two places: the icon that sits on the phone's screen
+and the app header.
 
-El logo original (`fotos_originales/logo_noma.jpg`) mide 200x200 px, muy chico
-para el ícono de 512. Así que en vez de agrandarlo —que se vería borroso— está
-vuelto a dibujar con sus mismas medidas, en dos lados:
+The original logo (`original_photos/logo_noma.jpg`) is 200x200 px, far too
+small for the 512 icon. So instead of blowing it up —which would look blurry—
+it is redrawn using its own measurements, in two places:
 
-- `generar_iconos.py`, para las cuatro imágenes del ícono. Correr
-  `python3 generar_iconos.py` si alguna vez cambia el diseño.
-- `docs/index.html`, dentro del `<svg class="logo">` del encabezado. Va escrito
-  ahí adentro a propósito: es un archivo menos que bajar, que es un problema
-  menos cuando no hay señal.
+- `generate_icons.py`, for the icon's four images. Run
+  `python3 generate_icons.py` if the design ever changes.
+- `docs/index.html`, inside the header's `<svg class="logo">`. It is written in
+  there on purpose: one file less to download, which is one problem less when
+  there is no signal.
 
-Si el logo llega a cambiar, hay que tocar los dos.
+If the logo ever changes, both have to be touched.
 
-## Mandar el mail solo
+## Sending the email on its own
 
-Al terminar el control, la app puede mandarle el mail al jefe con el Excel
-adjunto, sin abrir la app de Mail ni copiar nada.
+Once the check is finished, the app can send the manager the email with the
+Excel attached, without opening the Mail app or copying anything.
 
-Hace falta configurarlo una vez. **Mientras no esté configurado la app anda
-igual**: en vez del casillero para enviar muestra el texto para copiar y
-pegar, como siempre.
+It has to be set up once. **While it is not set up the app works just the
+same**: instead of the send box it shows the text to copy and paste, as always.
 
-Un teléfono no puede mandar un mail solo. Por eso el envío lo hace un script
-que vive en Google (`enviar_mail.gs`) y manda desde tu propia cuenta.
+A phone cannot send an email on its own. That is why the sending is done by a
+script that lives on Google (`send_email.gs`) and sends from your own account.
 
-### Los pasos
+### The steps
 
-1. Abrir [script.google.com](https://script.google.com) → **Nuevo proyecto**.
-2. Borrar lo que venga y pegar todo el contenido de `enviar_mail.gs`.
-3. En la línea de `CLAVE`, cambiar el texto por una clave larga inventada.
-   No es una contraseña seria: sirve para que si alguien averigua la
-   dirección del script, igual no pueda usarla para mandar mails.
-4. **Implementar → Nueva implementación** → tipo **Aplicación web**.
-   - *Ejecutar como*: **Yo**
-   - *Quién tiene acceso*: **Cualquier usuario**
-5. Google pide permiso para mandar mails en tu nombre. Hay que dárselo.
-6. Copiar la dirección que queda, la que termina en `/exec`.
-7. Pegarla en el navegador. Tiene que contestar
-   `{"ok":true,"mensaje":"El enviador de mails está andando."}`.
-   Si contesta otra cosa, algo del paso 4 quedó mal.
-8. Llenar `docs/config.js` con esa dirección, la misma clave del paso 3, y el
-   mail del jefe.
-9. `git push`. Listo.
+1. Open [script.google.com](https://script.google.com) → **New project**.
+2. Delete whatever comes with it and paste all of `send_email.gs`.
+3. On the `KEY` line, replace the text with a long made-up key. It is not a
+   serious password: it is there so that if somebody finds out the script's
+   address, they still cannot use it to send emails.
+4. **Deploy → New deployment** → type **Web app**.
+   - *Execute as*: **Me**
+   - *Who has access*: **Anyone**
+5. Google asks for permission to send emails on your behalf. It has to be given.
+6. Copy the address you end up with, the one ending in `/exec`.
+7. Paste it into the browser. It has to answer
+   `{"ok":true,"message":"The email sender is up and running."}`.
+   If it answers something else, something in step 4 went wrong.
+8. Fill in `docs/config.js` with that address, the same key from step 3, and
+   the manager's email.
+9. `git push`. Done.
 
-Lo de *Cualquier usuario* del paso 4 suena peor de lo que es: sin la clave el
-script no manda nada, y la clave sólo está adentro de la app, que está detrás
-de Cloudflare Access.
+The *Anyone* in step 4 sounds worse than it is: without the key the script
+sends nothing, and the key only lives inside the app, which sits behind
+Cloudflare Access.
 
-### Si algo falla
+### If something fails
 
-La app avisa en la misma pantalla y **nunca pierde el conteo**: se puede
-reintentar, o descargar el Excel y mandarlo a mano.
+The app says so on the same screen and **never loses the count**: you can try
+again, or download the Excel and send it by hand.
 
-| Lo que dice | Qué pasó |
+| What it says | What happened |
 |---|---|
-| Sin señal | Estás sin conexión. El envío necesita internet. |
-| No se pudo hablar con Google | La señal, o la dirección de `config.js` mal escrita. |
-| La clave no coincide | La de `config.js` y la de `enviar_mail.gs` son distintas. |
+| No signal | You are offline. Sending needs internet. |
+| We could not talk to Google | The signal, or the address in `config.js` typed wrong. |
+| The key does not match | The one in `config.js` and the one in `send_email.gs` are different. |
 
-Ojo con una: si algún día editás el script en Google, hay que hacer **Nueva
-implementación** otra vez. Si sólo guardás, la dirección `/exec` sigue
-sirviendo la versión vieja.
+Watch out for one thing: if you ever edit the script on Google, you have to do
+**New deployment** again. If you only save, the `/exec` address keeps serving
+the old version.
 
-Gmail deja mandar 100 mails por día, así que no es un problema acá.
+Gmail allows 100 emails a day, so that is not a problem here.
 
-## Dónde está publicada
+## Where it is published
 
-En https://control-stock.agustin-carpenco.workers.dev, en Cloudflare.
-Se publica sola con cada `git push`: `wrangler.jsonc` le dice que la app
-está en `docs/`.
+At https://control-stock.agustin-carpenco.workers.dev, on Cloudflare.
+It republishes itself with every `git push`: `wrangler.jsonc` tells it the app
+is in `docs/`.
 
-## Lo que falta
+## What is left
 
-- [ ] Recortarles el fondo a todas las fotos para que quede sólo el
-      envase. Además de quedar más prolijo, evita que se vea el depósito
-      de fondo en la página publicada.
-- [ ] Configurar el Apps Script para que el mail salga solo (los pasos están
-      en "Mandar el mail solo"). El código ya está hecho y probado; falta
-      publicarlo en tu cuenta de Google y llenar `docs/config.js`.
+- [ ] Cut the background out of every photo so only the container is left.
+      Besides looking tidier, it stops the storage room showing up in the
+      background on the published page.
+- [ ] Set up the Apps Script so the email goes out on its own (the steps are in
+      "Sending the email on its own"). The code is written and tested; what is
+      left is publishing it on your Google account and filling in
+      `docs/config.js`.
 
-Ya hechos: el login, la publicación, el tag NFC y las fotos de los 20
-productos.
+Already done: the login, the publishing, the NFC tag and the photos of all 20
+products.
 
-## Sobre la privacidad
+## About privacy
 
-El repositorio es **privado**: el código, el Excel y las fotos no se ven
-desde afuera.
+The repository is **private**: the code, the Excel and the photos are not
+visible from outside.
 
-La app publicada está detrás de **Cloudflare Access**: entra sólo quien
-figure en la lista de mails autorizados, con un código de un solo uso.
-Además lleva `noindex` y `robots.txt`, así que no aparece en buscadores.
+The published app sits behind **Cloudflare Access**: only whoever is on the
+list of authorised emails gets in, with a one-time code. It also carries
+`noindex` and a `robots.txt`, so it does not show up in search engines.
 
-`fotos_originales/` no se sube nunca: ahí está la foto de la checklist
-original, que se queda sólo en la computadora.
+`original_photos/` is never uploaded: that is where the photo of the original
+checklist lives, and it stays on the computer only.
 
-## Sobre el iPhone
+## About the iPhone
 
-Dos cosas de iOS que conviene tener presentes:
+Two things about iOS worth keeping in mind:
 
-**El tag NFC abre el navegador, no la app instalada.** iOS no sabe mandar
-un link a una app de la pantalla de inicio. Y como las dos guardan los
-datos por separado, conviene usar siempre la misma puerta de entrada: o
-el tag, o el ícono, pero no las dos.
+**The NFC tag opens the browser, not the installed app.** iOS does not know how
+to hand a link to an app on the home screen. And since the two save their data
+separately, it is better to always use the same way in: either the tag or the
+icon, but not both.
 
-**Tiene que ser Safari.** Chrome en iPhone no soporta el mecanismo que
-hace funcionar la app sin conexión — Apple sólo lo habilita en Safari y
-en las apps instaladas. Si el navegador por defecto es Chrome, la app
-anda pero no abre sin señal. En Android no pasa nada de esto.
+**It has to be Safari.** Chrome on the iPhone does not support the mechanism
+that makes the app work with no connection — Apple only enables it in Safari
+and in installed apps. If the default browser is Chrome, the app works but does
+not open without signal. On Android none of this happens.

@@ -1,4 +1,4 @@
-# Esta app es de uso interno. No queremos que aparezca en Google
-# ni en ningún otro buscador.
+# This app is for internal use. We do not want it showing up in Google
+# or in any other search engine.
 User-agent: *
 Disallow: /

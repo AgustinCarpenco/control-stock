@@ -1,568 +1,568 @@
-/* Control de Stock — NOMA Projects
+/* Stock Check — NOMA Projects
  *
- * Esta app se instala en el celular y funciona sin conexión.
- * Lo que se va contando se guarda en el teléfono (localStorage), así que si
- * se cae la señal o se cierra la app, el conteo sigue estando.
+ * This app installs on the phone and works with no connection.
+ * Whatever gets counted is saved on the phone (localStorage), so if the signal
+ * drops or the app is closed, the count is still there.
  *
- * Las cuentas están en calculos.js. Acá está sólo la pantalla.
+ * The calculations are in calculations.js. This file is only the screen.
  */
 
-// Datos del encabezado de la planilla del jefe.
-const EDICION = "1";
-const VALIDACION = "14-07-2026";
+// Header details taken from the boss's checklist.
+const EDITION = "1";
+const VALIDATION = "14-07-2026";
 
-// Nombres con los que guardamos las cosas en el teléfono.
-const GUARDADO_CONTEO = "noma.conteo";
-const GUARDADO_NOMBRE = "noma.nombre";
-const GUARDADO_MAIL = "noma.mail";
+// The names we save things under on the phone.
+const SAVED_COUNT = "noma.count";
+const SAVED_NAME = "noma.name";
+const SAVED_EMAIL = "noma.email";
 
-let productos = [];   // se carga desde productos.json
-let conteo = {};      // { "Klorin": 3, ... }
+let products = [];   // loaded from products.json
+let count = {};      // { "Klorin": 3, ... }
 
-// ------------------------------------------------------------------ ayudas ---
+// ------------------------------------------------------------------- helpers ---
 
-function buscar(id) {
+function find(id) {
   return document.getElementById(id);
 }
 
-function guardar(nombre, valor) {
+function save(name, value) {
   try {
-    localStorage.setItem(nombre, JSON.stringify(valor));
+    localStorage.setItem(name, JSON.stringify(value));
   } catch (e) {
-    // Si el teléfono no deja guardar (modo privado, disco lleno) la app
-    // sigue funcionando igual, sólo que sin recuperar el conteo después.
+    // If the phone refuses to save (private mode, disk full) the app keeps
+    // working just the same, it only will not bring the count back later.
   }
 }
 
-function recuperar(nombre, siNoHay) {
+function load(name, ifMissing) {
   try {
-    const guardado = localStorage.getItem(nombre);
-    return guardado === null ? siNoHay : JSON.parse(guardado);
+    const saved = localStorage.getItem(name);
+    return saved === null ? ifMissing : JSON.parse(saved);
   } catch (e) {
-    return siNoHay;
+    return ifMissing;
   }
 }
 
-/** Convierte texto en algo seguro de meter dentro del HTML. */
-function textoSeguro(texto) {
+/** Turns text into something safe to drop inside the HTML. */
+function safeText(text) {
   const div = document.createElement("div");
-  div.textContent = texto;
+  div.textContent = text;
   return div.innerHTML;
 }
 
-// ----------------------------------------------------------------- pantalla ---
+// -------------------------------------------------------------------- screen ---
 
-function dibujarLista() {
-  const lista = buscar("lista");
-  lista.innerHTML = "";
+function drawList() {
+  const list = find("list");
+  list.innerHTML = "";
 
-  // Agrupamos por categoría para que sea más rápido de recorrer.
-  const categorias = [];
-  for (const p of productos) {
-    if (!categorias.includes(p.categoria)) categorias.push(p.categoria);
+  // We group by category so the list is quicker to walk through.
+  const categories = [];
+  for (const p of products) {
+    if (!categories.includes(p.category)) categories.push(p.category);
   }
 
-  for (const categoria of categorias) {
-    const delGrupo = productos.filter((p) => p.categoria === categoria);
+  for (const category of categories) {
+    const inGroup = products.filter((p) => p.category === category);
 
-    const titulo = document.createElement("div");
-    titulo.className = "categoria";
-    titulo.textContent = categoria + " · " + delGrupo.length;
-    lista.appendChild(titulo);
+    const title = document.createElement("div");
+    title.className = "category";
+    title.textContent = category + " · " + inGroup.length;
+    list.appendChild(title);
 
-    for (const p of delGrupo) {
-      lista.appendChild(dibujarProducto(p));
+    for (const p of inGroup) {
+      list.appendChild(drawProduct(p));
     }
   }
 }
 
-function dibujarProducto(p) {
-  const tarjeta = document.createElement("div");
-  tarjeta.className = "item";
-  tarjeta.dataset.producto = p.producto;
+function drawProduct(p) {
+  const card = document.createElement("div");
+  card.className = "item";
+  card.dataset.product = p.product;
 
-  const foto = p.foto
-    ? '<img class="foto" src="fotos/' + p.foto + '" alt="" loading="lazy">'
-    : '<div class="foto vacia">📦</div>';
+  const photo = p.photo
+    ? '<img class="photo" src="photos/' + p.photo + '" alt="" loading="lazy">'
+    : '<div class="photo empty">📦</div>';
 
-  tarjeta.innerHTML =
-    foto +
-    '<div class="datos">' +
-      '<div class="nombre">' + textoSeguro(p.producto) + "</div>" +
-      '<div class="meta">' + textoSeguro(p.formato) +
-        " · mín " + num(p.minimo) + " · ideal " + num(p.ideal) + "</div>" +
-      '<div class="estado"></div>' +
+  card.innerHTML =
+    photo +
+    '<div class="details">' +
+      '<div class="name">' + safeText(p.product) + "</div>" +
+      '<div class="meta">' + safeText(p.format) +
+        " · min " + num(p.minimum) + " · ideal " + num(p.ideal) + "</div>" +
+      '<div class="status"></div>' +
     "</div>" +
-    '<div class="contador">' +
-      '<button type="button" data-paso="-1" aria-label="Restar">−</button>' +
+    '<div class="counter">' +
+      '<button type="button" data-step="-1" aria-label="Subtract">−</button>' +
       '<input type="number" inputmode="decimal" min="0" step="1" placeholder="—">' +
-      '<button type="button" data-paso="1" aria-label="Sumar">+</button>' +
+      '<button type="button" data-step="1" aria-label="Add">+</button>' +
     "</div>";
 
-  const campo = tarjeta.querySelector("input");
-  if (conteo[p.producto] !== undefined) {
-    campo.value = conteo[p.producto];
+  const field = card.querySelector("input");
+  if (count[p.product] !== undefined) {
+    field.value = count[p.product];
   }
 
-  campo.addEventListener("input", function () {
-    const escrito = campo.value.trim();
-    if (escrito === "") {
-      delete conteo[p.producto];
+  field.addEventListener("input", function () {
+    const typed = field.value.trim();
+    if (typed === "") {
+      delete count[p.product];
     } else {
-      const numero = parseFloat(escrito.replace(",", "."));
-      conteo[p.producto] = isNaN(numero) ? 0 : Math.max(0, numero);
+      const number = parseFloat(typed.replace(",", "."));
+      count[p.product] = isNaN(number) ? 0 : Math.max(0, number);
     }
-    alCambiar(p, tarjeta);
+    onChange(p, card);
   });
 
-  const botones = tarjeta.querySelectorAll("button");
-  for (const boton of botones) {
-    boton.addEventListener("click", function () {
-      const paso = Number(boton.dataset.paso);
-      const ahora = conteo[p.producto] === undefined ? 0 : conteo[p.producto];
-      conteo[p.producto] = Math.max(0, ahora + paso);
-      campo.value = conteo[p.producto];
-      alCambiar(p, tarjeta);
+  const buttons = card.querySelectorAll("button");
+  for (const button of buttons) {
+    button.addEventListener("click", function () {
+      const step = Number(button.dataset.step);
+      const now = count[p.product] === undefined ? 0 : count[p.product];
+      count[p.product] = Math.max(0, now + step);
+      field.value = count[p.product];
+      onChange(p, card);
     });
   }
 
-  pintarEstado(p, tarjeta);
-  return tarjeta;
+  paintStatus(p, card);
+  return card;
 }
 
-function alCambiar(p, tarjeta) {
-  guardar(GUARDADO_CONTEO, conteo);
-  pintarEstado(p, tarjeta);
-  actualizarProgreso();
+function onChange(p, card) {
+  save(SAVED_COUNT, count);
+  paintStatus(p, card);
+  updateProgress();
 }
 
-function pintarEstado(p, tarjeta) {
-  const real = conteo[p.producto];
-  const estado = estadoDe(p, real);
-  const falta = aPedir(p, real);
+function paintStatus(p, card) {
+  const actual = count[p.product];
+  const status = statusOf(p, actual);
+  const short = toOrder(p, actual);
 
-  tarjeta.classList.remove("rojo", "ambar", "verde");
-  if (estado !== "") tarjeta.classList.add(estado);
+  card.classList.remove("red", "amber", "green");
+  if (status !== "") card.classList.add(status);
 
-  const linea = tarjeta.querySelector(".estado");
-  linea.className = "estado " + estado;
+  const line = card.querySelector(".status");
+  line.className = "status " + status;
 
-  if (estado === "rojo") linea.textContent = "Bajo mínimo — pedir " + num(falta);
-  else if (estado === "ambar") linea.textContent = "Pedir " + num(falta);
-  else if (estado === "verde") linea.textContent = "OK";
-  else linea.textContent = "";
+  if (status === "red") line.textContent = "Below minimum — order " + num(short);
+  else if (status === "amber") line.textContent = "Order " + num(short);
+  else if (status === "green") line.textContent = "OK";
+  else line.textContent = "";
 }
 
-function actualizarProgreso() {
-  const listos = contados(productos, conteo);
-  const total = productos.length;
+function updateProgress() {
+  const done = counted(products, count);
+  const total = products.length;
 
-  buscar("barra").style.width = total === 0 ? "0" : (listos / total) * 100 + "%";
-  buscar("progreso").textContent = listos + " de " + total + " cargados";
+  find("bar").style.width = total === 0 ? "0" : (done / total) * 100 + "%";
+  find("progress").textContent = done + " of " + total + " counted";
 
-  const urgentes = bajoMinimo(productos, conteo).length;
-  buscar("alertas").textContent = urgentes === 0 ? "" : urgentes + " bajo mínimo";
+  const urgent = belowMinimum(products, count).length;
+  find("alerts").textContent = urgent === 0 ? "" : urgent + " below minimum";
 
-  const nombre = buscar("controlador").value.trim();
-  buscar("finalizar").disabled = listos === 0 || nombre === "";
+  const name = find("checker").value.trim();
+  find("finish").disabled = done === 0 || name === "";
 }
 
-// -------------------------------------------------------------------- Excel ---
+// --------------------------------------------------------------------- Excel ---
 
-/* Arma el archivo Excel con el mismo formato que la planilla del jefe.
- * Se genera acá, en el celular: no hace falta internet. */
-async function armarExcel(nombreControlador, fecha) {
-  const libro = new ExcelJS.Workbook();
-  const hoja = libro.addWorksheet("Stock check");
+/* Builds the Excel file in the same format as the boss's checklist.
+ * It is made right here, on the phone: no internet needed. */
+async function buildExcel(checkedBy, date) {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet("Stock check");
 
-  const AZUL = "FF1F4E78";
-  const ROJO_FONDO = "FFFFC7CE";
-  const ROJO_LETRA = "FF9C0006";
+  const BLUE = "FF1F4E78";
+  const RED_FILL = "FFFFC7CE";
+  const RED_TEXT = "FF9C0006";
 
-  const linea = { style: "thin", color: { argb: "FFBFBFBF" } };
-  const borde = { top: linea, left: linea, bottom: linea, right: linea };
-  const centrado = { horizontal: "center", vertical: "middle" };
+  const line = { style: "thin", color: { argb: "FFBFBFBF" } };
+  const border = { top: line, left: line, bottom: line, right: line };
+  const centred = { horizontal: "center", vertical: "middle" };
 
-  hoja.columns = [
+  sheet.columns = [
     { width: 30 }, { width: 16 }, { width: 15 },
     { width: 13 }, { width: 13 }, { width: 11 },
   ];
 
-  // --- encabezado, igual al de la planilla ---
-  hoja.mergeCells("A1:B2");
-  hoja.getCell("A1").value = "Cleaning products checklist";
-  hoja.getCell("A1").font = { name: "Arial", bold: true, size: 12 };
-  hoja.getCell("A1").alignment = centrado;
+  // --- header, the same as the checklist's ---
+  sheet.mergeCells("A1:B2");
+  sheet.getCell("A1").value = "Cleaning products checklist";
+  sheet.getCell("A1").font = { name: "Arial", bold: true, size: 12 };
+  sheet.getCell("A1").alignment = centred;
 
-  hoja.getCell("C1").value = "Edition";
-  hoja.getCell("D1").value = EDICION;
-  hoja.getCell("C2").value = "Validation";
-  hoja.getCell("D2").value = VALIDACION;
-  for (const celda of ["C1", "D1", "C2", "D2"]) {
-    hoja.getCell(celda).font = { name: "Arial", bold: true, size: 10 };
-    hoja.getCell(celda).alignment = centrado;
+  sheet.getCell("C1").value = "Edition";
+  sheet.getCell("D1").value = EDITION;
+  sheet.getCell("C2").value = "Validation";
+  sheet.getCell("D2").value = VALIDATION;
+  for (const cell of ["C1", "D1", "C2", "D2"]) {
+    sheet.getCell(cell).font = { name: "Arial", bold: true, size: 10 };
+    sheet.getCell(cell).alignment = centred;
   }
 
-  hoja.mergeCells("E1:F2");
-  hoja.getCell("E1").value = "NOMA\nPROJECTS";
-  hoja.getCell("E1").font = { name: "Arial", bold: true, size: 11 };
-  hoja.getCell("E1").alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+  sheet.mergeCells("E1:F2");
+  sheet.getCell("E1").value = "NOMA\nPROJECTS";
+  sheet.getCell("E1").font = { name: "Arial", bold: true, size: 11 };
+  sheet.getCell("E1").alignment = { horizontal: "center", vertical: "middle", wrapText: true };
 
-  for (const celda of ["A1", "C1", "D1", "C2", "D2", "E1"]) {
-    hoja.getCell(celda).border = borde;
+  for (const cell of ["A1", "C1", "D1", "C2", "D2", "E1"]) {
+    sheet.getCell(cell).border = border;
   }
-  hoja.getRow(1).height = 22;
-  hoja.getRow(2).height = 22;
+  sheet.getRow(1).height = 22;
+  sheet.getRow(2).height = 22;
 
-  // --- títulos de las columnas ---
-  const titulos = hoja.addRow([
+  // --- column titles ---
+  const titles = sheet.addRow([
     "Product", "Format", "Minimum stock", "Ideal stock", "Real stock", "To order",
   ]);
-  titulos.height = 20;
-  titulos.eachCell(function (celda) {
-    celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } };
-    celda.font = { name: "Arial", bold: true, size: 10, color: { argb: "FFFFFFFF" } };
-    celda.alignment = centrado;
-    celda.border = borde;
+  titles.height = 20;
+  titles.eachCell(function (cell) {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BLUE } };
+    cell.font = { name: "Arial", bold: true, size: 10, color: { argb: "FFFFFFFF" } };
+    cell.alignment = centred;
+    cell.border = border;
   });
 
-  // --- una fila por producto ---
-  for (const p of productos) {
-    const real = conteo[p.producto];
-    const contado = real !== undefined;
-    const urgente = estadoDe(p, real) === "rojo";
+  // --- one row per product ---
+  for (const p of products) {
+    const actual = count[p.product];
+    const wasCounted = actual !== undefined;
+    const urgent = statusOf(p, actual) === "red";
 
-    const fila = hoja.addRow([
-      p.producto,
-      p.formato,
-      p.minimo,
+    const row = sheet.addRow([
+      p.product,
+      p.format,
+      p.minimum,
       p.ideal,
-      contado ? real : "",
-      contado ? aPedir(p, real) : "",
+      wasCounted ? actual : "",
+      wasCounted ? toOrder(p, actual) : "",
     ]);
 
-    fila.eachCell({ includeEmpty: true }, function (celda, columna) {
-      celda.border = borde;
-      if (columna > 1) celda.alignment = centrado;
+    row.eachCell({ includeEmpty: true }, function (cell, column) {
+      cell.border = border;
+      if (column > 1) cell.alignment = centred;
 
-      if (urgente) {
-        celda.fill = { type: "pattern", pattern: "solid", fgColor: { argb: ROJO_FONDO } };
-        celda.font = { name: "Arial", size: 10, bold: true, color: { argb: ROJO_LETRA } };
+      if (urgent) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: RED_FILL } };
+        cell.font = { name: "Arial", size: 10, bold: true, color: { argb: RED_TEXT } };
       } else {
-        celda.font = { name: "Arial", size: 10 };
+        cell.font = { name: "Arial", size: 10 };
       }
     });
   }
 
-  // --- al final: quién lo hizo y cuándo ---
-  hoja.addRow([]);
-  const pie = hoja.addRow(["Checked by", nombreControlador, "", "Date", fecha, ""]);
-  pie.eachCell(function (celda, columna) {
-    celda.font = { name: "Arial", size: 10, bold: columna === 1 || columna === 4 };
+  // --- at the end: who did it and when ---
+  sheet.addRow([]);
+  const footer = sheet.addRow(["Checked by", checkedBy, "", "Date", date, ""]);
+  footer.eachCell(function (cell, column) {
+    cell.font = { name: "Arial", size: 10, bold: column === 1 || column === 4 };
   });
 
-  hoja.views = [{ state: "frozen", ySplit: 3 }];
-  return libro.xlsx.writeBuffer();
+  sheet.views = [{ state: "frozen", ySplit: 3 }];
+  return book.xlsx.writeBuffer();
 }
 
-function descargar(contenido, nombreArchivo) {
-  const archivo = new Blob([contenido], {
+function download(content, fileName) {
+  const file = new Blob([content], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
-  const direccion = URL.createObjectURL(archivo);
+  const address = URL.createObjectURL(file);
 
-  const enlace = document.createElement("a");
-  enlace.href = direccion;
-  enlace.download = nombreArchivo;
-  enlace.click();
+  const link = document.createElement("a");
+  link.href = address;
+  link.download = fileName;
+  link.click();
 
   setTimeout(function () {
-    URL.revokeObjectURL(direccion);
+    URL.revokeObjectURL(address);
   }, 1000);
 }
 
-// -------------------------------------------------------------- mandar mail ---
+// ---------------------------------------------------------------- send email ---
 
-/* ¿Está configurado el envío automático?
+/* Is automatic sending set up?
  *
- * Si config.js está vacío, la app no muestra el casillero para enviar: deja
- * el texto del mail para copiar y pegar, que es como venía andando. Así nunca
- * queda un botón que no hace nada. */
-function sePuedeEnviar() {
+ * If config.js is empty the app does not show the send box: it leaves the
+ * email text to copy and paste, which is how it used to work. That way there
+ * is never a button that does nothing. */
+function canSend() {
   return (
     typeof CONFIG !== "undefined" &&
-    !!CONFIG.ENVIAR_URL &&
-    !!CONFIG.ENVIAR_CLAVE
+    !!CONFIG.SEND_URL &&
+    !!CONFIG.SEND_KEY
   );
 }
 
-/** Comprobación mínima: que tenga un arroba y un punto después. */
-function pareceMail(texto) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto);
+/** Bare minimum check: an at sign, and a dot after it. */
+function looksLikeEmail(text) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
 }
 
-/* El Excel es un archivo, y adentro de un mensaje sólo viaja texto. Esto lo
- * convierte a texto (base64); del otro lado, el script de Google lo vuelve a
- * armar como archivo.
+/* The Excel is a file, and only text travels inside a message. This turns it
+ * into text (base64); on the other side, the Google script puts it back
+ * together as a file.
  *
- * Va de a tandas porque pasarle el archivo entero de una vez a
- * String.fromCharCode revienta en los archivos grandes. */
-function aBase64(buffer) {
+ * It goes in batches because handing the whole file at once to
+ * String.fromCharCode blows up on big files. */
+function toBase64(buffer) {
   const bytes = new Uint8Array(buffer);
-  const TANDA = 8192;
-  let texto = "";
-  for (let i = 0; i < bytes.length; i += TANDA) {
-    texto += String.fromCharCode.apply(null, bytes.subarray(i, i + TANDA));
+  const BATCH = 8192;
+  let text = "";
+  for (let i = 0; i < bytes.length; i += BATCH) {
+    text += String.fromCharCode.apply(null, bytes.subarray(i, i + BATCH));
   }
-  return btoa(texto);
+  return btoa(text);
 }
 
-/** Le pide al script de Google que mande el mail. Si algo sale mal, avisa. */
-async function mandarElMail(para, asunto, texto, excel, nombreArchivo) {
-  const respuesta = await fetch(CONFIG.ENVIAR_URL, {
+/** Asks the Google script to send the email. If something goes wrong, it says so. */
+async function sendTheEmail(to, subject, body, excel, fileName) {
+  const response = await fetch(CONFIG.SEND_URL, {
     method: "POST",
-    // Se manda como texto plano a propósito. Si le decimos que es "json", el
-    // navegador hace antes una pregunta de permiso que Apps Script no sabe
-    // contestar, y el envío falla sin llegar a intentarse.
+    // Sent as plain text on purpose. If we tell it this is "json", the browser
+    // first asks a permission question that Apps Script does not know how to
+    // answer, and the send fails without even being attempted.
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
-      clave: CONFIG.ENVIAR_CLAVE,
-      para: para,
-      asunto: asunto,
-      texto: texto,
-      excel: aBase64(excel),
-      nombreArchivo: nombreArchivo,
+      key: CONFIG.SEND_KEY,
+      to: to,
+      subject: subject,
+      body: body,
+      excel: toBase64(excel),
+      fileName: fileName,
     }),
   });
 
-  if (!respuesta.ok) {
-    throw new Error("Google contestó con un error (" + respuesta.status + ")");
+  if (!response.ok) {
+    throw new Error("Google answered with an error (" + response.status + ")");
   }
 
-  const resultado = await respuesta.json();
-  if (!resultado.ok) {
-    throw new Error(resultado.error || "No se pudo enviar.");
+  const result = await response.json();
+  if (!result.ok) {
+    throw new Error(result.error || "It could not be sent.");
   }
 }
 
-// ------------------------------------------------------------------ resumen ---
+// ------------------------------------------------------------------- summary ---
 
-async function finalizar() {
-  const nombreControlador = buscar("controlador").value.trim();
-  const fecha = new Date().toLocaleDateString("en-GB");
-  guardar(GUARDADO_NOMBRE, nombreControlador);
+async function finish() {
+  const checkedBy = find("checker").value.trim();
+  const date = new Date().toLocaleDateString("en-GB");
+  save(SAVED_NAME, checkedBy);
 
-  buscar("lista").classList.add("oculto");
-  buscar("pie").classList.add("oculto");
-  buscar("resumen").classList.remove("oculto");
+  find("list").classList.add("hidden");
+  find("footer").classList.add("hidden");
+  find("summary").classList.remove("hidden");
   window.scrollTo(0, 0);
 
-  const pedir = faltantes(productos, conteo);
-  const urgentes = bajoMinimo(productos, conteo);
-  const sinContar = productos.length - contados(productos, conteo);
-  const mail = redactarMail(productos, conteo, nombreControlador, fecha);
+  const order = missing(products, count);
+  const urgent = belowMinimum(products, count);
+  const notCounted = products.length - counted(products, count);
+  const email = writeEmail(products, count, checkedBy, date);
 
-  let filas = "";
-  for (const p of pedir) {
-    const esUrgente = estadoDe(p, conteo[p.producto]) === "rojo";
-    filas +=
-      '<li class="' + (esUrgente ? "critico" : "") + '">' +
-        "<span>" + textoSeguro(p.producto) +
-          '<br><small style="color:var(--suave)">' + textoSeguro(p.formato) + "</small></span>" +
-        '<span class="cant">' + num(aPedir(p, conteo[p.producto])) + "</span>" +
+  let rows = "";
+  for (const p of order) {
+    const isUrgent = statusOf(p, count[p.product]) === "red";
+    rows +=
+      '<li class="' + (isUrgent ? "critical" : "") + '">' +
+        "<span>" + safeText(p.product) +
+          '<br><small style="color:var(--muted)">' + safeText(p.format) + "</small></span>" +
+        '<span class="qty">' + num(toOrder(p, count[p.product])) + "</span>" +
       "</li>";
   }
 
-  const avisoConteo =
-    sinContar > 0
-      ? '<div class="aviso warn">Quedaron <strong>' + sinContar +
-        "</strong> productos sin contar. Van al Excel con la celda vacía.</div>"
-      : '<div class="aviso ok">Control completo: se contaron los ' +
-        productos.length + " productos.</div>";
+  const countNotice =
+    notCounted > 0
+      ? '<div class="notice warn"><strong>' + notCounted +
+        "</strong> products were left uncounted. They go into the Excel with an empty cell.</div>"
+      : '<div class="notice ok">Check complete: all ' +
+        products.length + " products were counted.</div>";
 
-  const bloquePedido =
-    pedir.length > 0
-      ? '<div class="bloque"><h2>Hay que pedir</h2><ul class="lista-pedido">' + filas + "</ul></div>"
-      : '<div class="aviso ok">No hay nada para pedir: todo está en el ideal o por encima.</div>';
+  const orderBlock =
+    order.length > 0
+      ? '<div class="block"><h2>To order</h2><ul class="order-list">' + rows + "</ul></div>"
+      : '<div class="notice ok">Nothing to order: everything is at the ideal or above.</div>';
 
-  // El casillero para enviar sólo aparece si config.js está completo.
-  const mailGuardado =
-    recuperar(GUARDADO_MAIL, "") ||
-    (typeof CONFIG !== "undefined" ? CONFIG.MAIL_POR_DEFECTO : "") || "";
+  // The send box only shows up if config.js is filled in.
+  const savedEmail =
+    load(SAVED_EMAIL, "") ||
+    (typeof CONFIG !== "undefined" ? CONFIG.DEFAULT_EMAIL : "") || "";
 
-  const bloqueEnviar = sePuedeEnviar()
-    ? '<div class="bloque"><h2>Mandar el control</h2>' +
-        '<div class="enviar">' +
-          '<input type="text" id="para" inputmode="email" autocomplete="email" ' +
-            'placeholder="mail del jefe" enterkeyhint="send" ' +
-            'value="' + textoSeguro(mailGuardado) + '">' +
-          '<button class="btn ancho" id="enviar">Enviar con el Excel adjunto</button>' +
-          '<div class="estado" id="estado"></div>' +
+  const sendBlock = canSend()
+    ? '<div class="block"><h2>Send the check</h2>' +
+        '<div class="send">' +
+          '<input type="text" id="to" inputmode="email" autocomplete="email" ' +
+            'placeholder="manager\'s email" enterkeyhint="send" ' +
+            'value="' + safeText(savedEmail) + '">' +
+          '<button class="btn wide" id="send">Send with the Excel attached</button>' +
+          '<div class="status" id="status"></div>' +
         "</div>" +
       "</div>"
     : "";
 
-  /* Con el envío andando, copiar el texto a mano ya no hace falta.
-     Si no está configurado sí, porque es la única forma de sacarlo. */
-  const botonCopiar = sePuedeEnviar()
+  /* With sending working, copying the text by hand is no longer needed.
+     If it is not set up it is, because that is the only way to get it out. */
+  const copyButton = canSend()
     ? ""
-    : '<button class="btn ancho gris" id="copiar">Copiar el texto del mail</button>';
+    : '<button class="btn wide grey" id="copy">Copy the email text</button>';
 
-  buscar("resumen").innerHTML =
-    '<div class="tarjetas">' +
-      '<div class="tarjeta"><div class="n">' + pedir.length +
-        '</div><div class="l">productos a pedir</div></div>' +
-      '<div class="tarjeta ' + (urgentes.length > 0 ? "alerta" : "") + '">' +
-        '<div class="n">' + urgentes.length + '</div><div class="l">bajo mínimo</div></div>' +
+  find("summary").innerHTML =
+    '<div class="cards">' +
+      '<div class="card"><div class="n">' + order.length +
+        '</div><div class="l">products to order</div></div>' +
+      '<div class="card ' + (urgent.length > 0 ? "alert" : "") + '">' +
+        '<div class="n">' + urgent.length + '</div><div class="l">below minimum</div></div>' +
     "</div>" +
-    avisoConteo +
-    bloquePedido +
-    '<div class="bloque"><h2>Mail para el jefe</h2>' +
-      '<pre class="mail">' + textoSeguro(mail) + "</pre></div>" +
-    bloqueEnviar +
-    '<div class="acciones">' +
-      '<button class="btn ancho gris" id="descargar">Descargar el Excel</button>' +
-      botonCopiar +
+    countNotice +
+    orderBlock +
+    '<div class="block"><h2>Email for the manager</h2>' +
+      '<pre class="mail">' + safeText(email) + "</pre></div>" +
+    sendBlock +
+    '<div class="actions">' +
+      '<button class="btn wide grey" id="download">Download the Excel</button>' +
+      copyButton +
     "</div>" +
-    '<button class="enlace" id="nuevo">Empezar un control nuevo</button>';
+    '<button class="link" id="new">Start a new check</button>';
 
-  const contenidoExcel = await armarExcel(nombreControlador, fecha);
-  const nombreArchivo = "stock-check_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+  const excelContent = await buildExcel(checkedBy, date);
+  const fileName = "stock-check_" + new Date().toISOString().slice(0, 10) + ".xlsx";
 
-  buscar("descargar").addEventListener("click", function () {
-    descargar(contenidoExcel, nombreArchivo);
+  find("download").addEventListener("click", function () {
+    download(excelContent, fileName);
   });
 
-  if (sePuedeEnviar()) {
-    const boton = buscar("enviar");
-    const casilla = buscar("para");
-    const estado = buscar("estado");
+  if (canSend()) {
+    const button = find("send");
+    const box = find("to");
+    const status = find("status");
 
-    const avisar = function (clase, texto) {
-      estado.className = "estado " + clase;
-      estado.textContent = texto;
+    const report = function (className, text) {
+      status.className = "status " + className;
+      status.textContent = text;
     };
 
-    /* Traduce los errores del navegador a algo que se entienda.
+    /* Turns the browser's errors into something understandable.
      *
-     * "Failed to fetch" (Chrome) y "Load failed" (Safari) son el mismo caso:
-     * no se pudo ni hablar con Google. Casi siempre es la señal, pero también
-     * pasa si la dirección de config.js quedó mal escrita. */
-    const enCriollo = function (error) {
+     * "Failed to fetch" (Chrome) and "Load failed" (Safari) are the same case:
+     * we could not even talk to Google. Almost always the signal, but it also
+     * happens if the address in config.js was typed wrong. */
+    const inPlainEnglish = function (error) {
       const m = error.message || "";
       if (m === "Failed to fetch" || m === "Load failed") {
-        return "no se pudo hablar con Google. Puede ser la señal, o que la " +
-               "dirección de config.js esté mal.";
+        return "we could not talk to Google. It may be the signal, or the " +
+               "address in config.js may be wrong.";
       }
       return m.endsWith(".") ? m.toLowerCase() : m.toLowerCase() + ".";
     };
 
-    boton.addEventListener("click", async function () {
-      const para = casilla.value.trim();
+    button.addEventListener("click", async function () {
+      const to = box.value.trim();
 
-      if (!pareceMail(para)) {
-        avisar("mal", "Revisá la dirección: no parece un mail.");
-        casilla.focus();
+      if (!looksLikeEmail(to)) {
+        report("bad", "Check the address: that does not look like an email.");
+        box.focus();
         return;
       }
       if (!navigator.onLine) {
-        avisar("mal", "Sin señal. Descargá el Excel y mandalo cuando vuelva.");
+        report("bad", "No signal. Download the Excel and send it when it is back.");
         return;
       }
 
-      // Se guarda antes de intentar: si el envío falla, al menos no hay que
-      // volver a escribir la dirección.
-      guardar(GUARDADO_MAIL, para);
+      // Saved before trying: if the send fails, at least the address does not
+      // have to be typed again.
+      save(SAVED_EMAIL, to);
 
-      boton.disabled = true;
-      boton.textContent = "Enviando…";
-      avisar("", "");
+      button.disabled = true;
+      button.textContent = "Sending…";
+      report("", "");
 
       try {
-        await mandarElMail(
-          para,
-          "Stock check " + fecha + " — NOMA Projects",
-          mail,
-          contenidoExcel,
-          nombreArchivo
+        await sendTheEmail(
+          to,
+          "Stock check " + date + " — NOMA Projects",
+          email,
+          excelContent,
+          fileName
         );
-        boton.textContent = "Enviado ✓";
-        avisar("bien", "Le llegó a " + para + ", con el Excel adjunto.");
+        button.textContent = "Sent ✓";
+        report("good", "It reached " + to + ", with the Excel attached.");
       } catch (error) {
-        boton.disabled = false;
-        boton.textContent = "Reintentar el envío";
-        avisar(
-          "mal",
-          "No se pudo enviar: " + enCriollo(error) +
-            "\nEl conteo no se perdió. Podés reintentar, o descargar el Excel " +
-            "y mandarlo a mano."
+        button.disabled = false;
+        button.textContent = "Try sending again";
+        report(
+          "bad",
+          "It could not be sent: " + inPlainEnglish(error) +
+            "\nThe count was not lost. You can try again, or download the Excel " +
+            "and send it by hand."
         );
       }
     });
   }
 
-  if (botonCopiar) {
-    buscar("copiar").addEventListener("click", async function (evento) {
-      const boton = evento.target;
+  if (copyButton) {
+    find("copy").addEventListener("click", async function (event) {
+      const button = event.target;
       try {
-        await navigator.clipboard.writeText(mail);
-        boton.textContent = "Copiado ✓";
+        await navigator.clipboard.writeText(email);
+        button.textContent = "Copied ✓";
         setTimeout(function () {
-          boton.textContent = "Copiar el texto del mail";
+          button.textContent = "Copy the email text";
         }, 1800);
       } catch (e) {
-        boton.textContent = "No se pudo copiar";
+        button.textContent = "Could not copy";
       }
     });
   }
 
-  buscar("nuevo").addEventListener("click", function () {
-    if (!confirm("¿Empezar de cero? Se borra el conteo actual.")) return;
-    localStorage.removeItem(GUARDADO_CONTEO);
+  find("new").addEventListener("click", function () {
+    if (!confirm("Start from scratch? The current count is deleted.")) return;
+    localStorage.removeItem(SAVED_COUNT);
     location.reload();
   });
 }
 
-// ----------------------------------------------------------------- arranque ---
+// ------------------------------------------------------------------- startup ---
 
-function mostrarSiHayConexion() {
-  buscar("chip").classList.toggle("visible", !navigator.onLine);
+function showIfOffline() {
+  find("chip").classList.toggle("visible", !navigator.onLine);
 }
 
-async function iniciar() {
-  const respuesta = await fetch("productos.json");
-  const datos = await respuesta.json();
-  productos = datos.productos;
+async function start() {
+  const response = await fetch("products.json");
+  const data = await response.json();
+  products = data.products;
 
-  conteo = recuperar(GUARDADO_CONTEO, {});
-  buscar("controlador").value = recuperar(GUARDADO_NOMBRE, "");
-  buscar("sub").textContent =
-    "NOMA Projects · Edition " + EDICION + " · " + productos.length + " productos";
+  count = load(SAVED_COUNT, {});
+  find("checker").value = load(SAVED_NAME, "");
+  find("sub").textContent =
+    "NOMA Projects · Edition " + EDITION + " · " + products.length + " products";
 
-  dibujarLista();
-  actualizarProgreso();
+  drawList();
+  updateProgress();
 
-  buscar("controlador").addEventListener("input", actualizarProgreso);
-  buscar("finalizar").addEventListener("click", finalizar);
+  find("checker").addEventListener("input", updateProgress);
+  find("finish").addEventListener("click", finish);
 
-  window.addEventListener("online", mostrarSiHayConexion);
-  window.addEventListener("offline", mostrarSiHayConexion);
-  mostrarSiHayConexion();
+  window.addEventListener("online", showIfOffline);
+  window.addEventListener("offline", showIfOffline);
+  showIfOffline();
 
-  // El service worker es lo que hace que la app ande sin conexión.
+  // The service worker is what makes the app work with no connection.
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
-  // Le pedimos al celular que no borre el conteo.
-  // Hace falta sobre todo en iPhone: cuando la app se abre desde el
-  // navegador (por ejemplo al apoyar el celular en el tag NFC), iOS borra
-  // los datos de las páginas que no se usan por una semana. Con esto pasa
-  // a tratarlos como los de una app instalada. Si el celular dice que no,
-  // no se rompe nada: sigue funcionando como antes.
+  // We ask the phone not to delete the count.
+  // This is needed on iPhone above all: when the app is opened from the
+  // browser (for example by tapping the phone on the NFC tag), iOS deletes
+  // the data of pages that are not used for a week. With this it treats them
+  // like an installed app's data instead. If the phone says no, nothing
+  // breaks: it keeps working as before.
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(function () {});
   }
 }
 
-iniciar();
+start();

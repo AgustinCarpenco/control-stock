@@ -1,9 +1,9 @@
-controles/
-fotos_originales/
+checks/
+original_photos/
 __pycache__/
 .venv/
 .DS_Store
 node_modules/
-fotos_web/
-ejemplo-control.xlsx
+web_photos/
+sample-check.xlsx
 ~$*
