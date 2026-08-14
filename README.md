@@ -161,11 +161,26 @@ again, or download the Excel and send it by hand.
 |---|---|
 | No signal | You are offline. Sending needs internet. |
 | We could not talk to Google | The signal, or the address in `config.js` typed wrong. |
-| The key does not match | The one in `config.js` and the one in `send_email.gs` are different. |
+| The key does not match | The one in `config.js` and the one in the *deployed* script are different — see "Changing the script later". |
 
-Watch out for one thing: if you ever edit the script on Google, you have to do
-**New deployment** again. If you only save, the `/exec` address keeps serving
-the old version.
+### Changing the script later
+
+Saving in the editor is not enough: the `/exec` address keeps serving whatever
+version was last deployed. To publish an edit **without changing the address**:
+
+**Deploy → Manage deployments** → pick the deployment → **pencil** (edit) →
+open the **Version** dropdown and choose **New version** → **Deploy**.
+
+That dropdown is the trap. It opens with the current version already selected,
+so if you hit Deploy without touching it, Google republishes the same code and
+says nothing. If it worked, the version number goes up by one.
+
+*New deployment* also works, but it hands you a different `/exec` address, and
+then `docs/config.js` has to be updated to match.
+
+If sending starts answering *"The key does not match"*, it is almost always
+this: the editor has the new code but the deployment is still on an old
+version.
 
 Gmail allows 100 emails a day, so that is not a problem here.
 
@@ -180,13 +195,10 @@ is in `docs/`.
 - [ ] Cut the background out of every photo so only the container is left.
       Besides looking tidier, it stops the storage room showing up in the
       background on the published page.
-- [ ] Set up the Apps Script so the email goes out on its own (the steps are in
-      "Sending the email on its own"). The code is written and tested; what is
-      left is publishing it on your Google account and filling in
-      `docs/config.js`.
 
-Already done: the login, the publishing, the NFC tag and the photos of all 20
-products.
+Already done: the login, the publishing, the NFC tag, the photos of all 20
+products, and the Apps Script sending emails on its own (deployed and tested
+end to end on 14-08-2026, attachment included).
 
 ## About privacy
 
