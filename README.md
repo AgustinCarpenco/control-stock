@@ -212,6 +212,62 @@ list of authorised emails gets in, with a one-time code. It also carries
 `original_photos/` is never uploaded: that is where the photo of the original
 checklist lives, and it stays on the computer only.
 
+## Letting someone new in
+
+The list of who gets in lives on Cloudflare, not in the code:
+
+[one.dash.cloudflare.com](https://one.dash.cloudflare.com) → **Access** →
+**Policies** → **control-stock - Production**. It has two rules, and meeting
+either one is enough:
+
+- **Emails**: full addresses, one by one. For anyone outside NOMA.
+- **Emails ending in**: `@nomaprojects.com`. Everybody at NOMA is already in,
+  nobody has to be added.
+
+To add someone: type their email in **Emails**, press Enter so it turns into a
+tag, and **Save** at the bottom. It works straight away.
+
+**The trap: Cloudflare never says the email is wrong.** If the address is not
+on the list, the login screen still says "we sent you a code", but it sends
+nothing — not even to spam. It does that on purpose, so a stranger cannot find
+out which emails are allowed. So if the code does not arrive, it is almost
+always a letter off: either in the list or in what the person typed on the
+login screen. Ask them for the address exactly as it is, and copy it.
+
+The code comes from `noreply@notify.cloudflare.com`. In Gmail it can land in
+Promotions or Updates.
+
+To see who has got in already: open the policy → **Policy tester** → the arrow.
+It only lists people who have logged in at least once.
+
+Do not swap the rules for **Everyone**. `config.js` holds the key of the email
+sender, and anyone who got in could read it and send emails from your Gmail.
+
+## Writing a new NFC tag
+
+If the tag gets lost, any blank NFC tag will do. What goes on it is just the
+app's address:
+
+```
+https://control-stock.agustin-carpenco.workers.dev
+```
+
+1. Install **NFC Tools** on the phone (free; iPhone XS or newer, or Android).
+2. **Write** → **Add a record** → **URL / URI** → paste the address. Check that
+   `https://` is not there twice: the app sometimes already has it in a
+   dropdown.
+3. **Write** and hold the tag against the top of the phone.
+4. Test it: lock the phone, unlock it, bring the tag close. The notice to open
+   the app has to show up.
+
+The count saved on the phone is not lost: the address is the same as before.
+
+Do not lock the tag ("make read-only") straight away: it **cannot be undone**.
+Wait until it has worked for a few days.
+
+A lost tag is not a risk: all it holds is the address, and getting in still
+needs an email on the list.
+
 ## About the iPhone
 
 Two things about iOS worth keeping in mind:
