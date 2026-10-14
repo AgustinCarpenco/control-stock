@@ -6,7 +6,7 @@
  * missing a photo is better than an app that does not open.
  */
 
-const CACHE = "noma-stock-v9";
+const CACHE = "noma-stock-v10";
 
 // Without these files the app does not work.
 const ESSENTIAL = [
@@ -114,9 +114,14 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       // products.json goes to the network first, to pick up the Excel's changes.
+      //
+      // "no-cache" makes the browser always ask the server. Without it, a
+      // server that does not say how long to keep the file (the local one,
+      // python's http.server) gets the browser's own copy instead, and the
+      // Excel's changes never show up.
       if (request.url.includes("products.json")) {
         try {
-          const response = await fetch(request);
+          const response = await fetch(request, { cache: "no-cache" });
           if (response.ok && !response.redirected) {
             const cache = await caches.open(CACHE);
             cache.put(request, response.clone());
