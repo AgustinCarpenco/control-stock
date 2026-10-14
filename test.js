@@ -52,13 +52,21 @@ check(calc.toOrder(oxonia, 0.5) === 0.5, "P3-oxonia with 0,5 → order 0,5");
 check(calc.statusOf(oxonia, 0.5) === "amber", "P3-oxonia right on the minimum is amber");
 check(calc.statusOf(oxonia, 0) === "red", "P3-oxonia at 0 is below the minimum");
 
+// These are counted in packages, not in kg or units: 30 kg of salt is 3 bags.
+const salt = product("Dishwash salt"); // minimum 1 · ideal 3 (bags of 10 kg)
+check(calc.toOrder(salt, 0) === 3, "Dishwash salt with no bags → order 3 bags, not 30");
+check(calc.statusOf(salt, 3) === "green", "Dishwash salt with 3 bags reached the ideal");
+
+const sponges = product("Yellow sponges"); // minimum 2 · ideal 10 (packs of 10)
+check(calc.toOrder(sponges, 1) === 9, "Yellow sponges with 1 pack → order 9 packs");
+
 // --------------------------------------------------------------------------
 // 3. The numbers as they are shown
 // --------------------------------------------------------------------------
 
 check(calc.num(6) === "6", "the 6 shows as 6, not as 6.0");
 check(calc.num(0.5) === "0,5", "a half shows with a comma: 0,5");
-check(calc.num(450) === "450", "big numbers show as whole numbers");
+check(calc.num(12) === "12", "whole numbers show with no decimals");
 
 // --------------------------------------------------------------------------
 // 4. The lists and the email, with a sample check
@@ -68,8 +76,8 @@ const count = {
   "Klorin": 1,                        // below minimum → order 5
   "Desinfektion med ethanol 85": 12,  // right on the ideal → order nothing
   "Håndopvask 10": 8,                 // short of the ideal → order 4
-  "Blue towel": 50,                   // below minimum → order 400
-  "Yellow sponges": 150,              // to spare → order nothing
+  "Blue towel": 0,                    // below minimum → order 1 pack
+  "Yellow sponges": 12,               // to spare → order nothing
 };
 
 const order = calc.missing(products, count);

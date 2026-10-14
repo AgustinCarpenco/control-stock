@@ -16,6 +16,16 @@ TARGET = BASE_DIR / "products.xlsx"
 
 # (Product, Format, Minimum stock, Ideal stock, Photo, Category)
 # The order is the same as the boss's checklist.
+#
+# Minimum and ideal are always in whole packages: bottles, carafes, bags,
+# packs. That is what gets counted in the storage room. The checklist writes
+# four of them in kg or units instead, so they are converted here:
+#   Dishwash salt    10 kg / 30 kg        → 1 / 3 bags of 10 kg
+#   Yellow sponges   20 / 100 sponges     → 2 / 10 packs of 10
+#   Metal sponges    25 / 100 sponges     → 1 / 4 packs of 25
+#   Blue towel       100 / 450 towels     → 0,5 / 1 pack of 450
+#                    (100 is less than a quarter pack; rounded to half a pack,
+#                    the same halves the big carafes are counted in)
 PRODUCTS = [
     ("Klorin",                      "1L bottle",      2,   6,   "klorin.jpg",              "Chemicals"),
     ("Desinfektion med ethanol 85", "1L bottle",      6,   12,  "desinfektion-ethanol.jpg","Chemicals"),
@@ -30,10 +40,10 @@ PRODUCTS = [
     ("Stabicip OXI",                "21kg carafe",    1,   2,   "stabicip-oxi.jpg",        "Chemicals"),
     ("Horolith N2",                 "23kg carafe",    0.5, 1,   "horolith-n2.jpg",         "Chemicals"),
     ("Ultraclean ECO",              "20L carafe",     1,   2,   "ultraclean-eco.jpg",      "Chemicals"),
-    ("Dishwash salt",               "10kg bag",       10,  30,  "dishwash-salt.jpg",       "Chemicals"),
-    ("Yellow sponges",              "10 units pack",  20,  100, "yellow-sponges.jpg",      "Utensils"),
-    ("Metal sponges",               "25 units pack",  25,  100, "metal-sponges.jpg",       "Utensils"),
-    ("Blue towel",                  "450 units pack", 100, 450, "blue-towel.jpg",          "Utensils"),
+    ("Dishwash salt",               "10kg bag",       1,   3,   "dishwash-salt.jpg",       "Chemicals"),
+    ("Yellow sponges",              "10 units pack",  2,   10,  "yellow-sponges.jpg",      "Utensils"),
+    ("Metal sponges",               "25 units pack",  1,   4,   "metal-sponges.jpg",       "Utensils"),
+    ("Blue towel",                  "450 units pack", 0.5, 1,   "blue-towel.jpg",          "Utensils"),
     ("Drain cleaner",               "1L bottle",      2,   4,   "drain-cleaner.jpg",       "Chemicals"),
     ("Red pill Rational",           "Bucket",         1,   2,   "red-pill-rational.jpg",   "Chemicals"),
     ("Blue pill Rational",          "Bucket",         1,   2,   "blue-pill-rational.jpg",  "Chemicals"),
@@ -80,6 +90,8 @@ def main() -> None:
         ["Format          Packaging (1L bottle, 5L carafe, 10kg bag, etc.)."],
         ["Minimum stock   Below this the app marks it red: order now."],
         ["Ideal stock     Target amount. The app orders the gap against the real count."],
+        ["                Both in packages (bottles, bags, packs), never in kg or units:"],
+        ["                that is what gets counted. 30 kg of salt is 3, not 30."],
         ["Photo           File name inside the photos/ folder."],
         ["                If empty, the app shows a 📦 icon."],
         ["Category        Groups the products in the app so counting is quicker."],

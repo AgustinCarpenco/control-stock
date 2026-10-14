@@ -107,32 +107,32 @@
     {
       "product": "Dishwash salt",
       "format": "10kg bag",
-      "minimum": 10.0,
-      "ideal": 30.0,
+      "minimum": 1.0,
+      "ideal": 3.0,
       "photo": "dishwash-salt.jpg",
       "category": "Chemicals"
     },
     {
       "product": "Yellow sponges",
       "format": "10 units pack",
-      "minimum": 20.0,
-      "ideal": 100.0,
+      "minimum": 2.0,
+      "ideal": 10.0,
       "photo": "yellow-sponges.jpg",
       "category": "Utensils"
     },
     {
       "product": "Metal sponges",
       "format": "25 units pack",
-      "minimum": 25.0,
-      "ideal": 100.0,
+      "minimum": 1.0,
+      "ideal": 4.0,
       "photo": "metal-sponges.jpg",
       "category": "Utensils"
     },
     {
       "product": "Blue towel",
       "format": "450 units pack",
-      "minimum": 100.0,
-      "ideal": 450.0,
+      "minimum": 0.5,
+      "ideal": 1.0,
       "photo": "blue-towel.jpg",
       "category": "Utensils"
     },

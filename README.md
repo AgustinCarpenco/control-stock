@@ -56,7 +56,7 @@ To see it on the phone, with both on the same WiFi: find the computer's IP with
 ## To check everything is still fine
 
 ```bash
-node test.js      # the numbers and the data (31 checks)
+node test.js      # the numbers and the data (34 checks)
 node test_sw.mjs  # that the app survives losing the signal (12 checks)
 ```
 
