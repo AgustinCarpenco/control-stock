@@ -1,0 +1,18 @@
+// Cloudflare configuration: tells it where the app is.
+//
+// Without this file the folder has to be set by hand in the Cloudflare panel,
+// and that is easy to get wrong. With it here, every push republishes the app
+// on its own and always from the right folder.
+{
+  // Careful with this one: the name is what makes the published address
+  // control-stock.agustin-carpenco.workers.dev. Changing it changes the
+  // address, and the NFC tag would stop opening the app.
+  "name": "control-stock",
+  "compatibility_date": "2026-08-03",
+
+  // The app lives in docs/. It is the only thing published: the master Excel,
+  // the original photos and the Python scripts do NOT go up to the site.
+  "assets": {
+    "directory": "./docs"
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Stock Check — NOMA</title>
+  <!-- Internal use: keep it out of every search engine. -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1f4e78">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Stock">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- The little house from the NOMA logo, drawn right here (not an image):
+         that way it looks sharp on any screen and there is no extra file to
+         download, which is one problem less when there is no signal. -->
+    <svg class="logo" viewBox="0 0 74 79" aria-hidden="true">
+      <path d="M28 0 H46 L74 34 V79 H45 V50 H29 V79 H0 V34 Z"/>
+    </svg>
+    <div>
+      <h1>Cleaning products checklist</h1>
+      <div class="sub" id="sub">NOMA Projects · Edition 1</div>
+    </div>
+  </div>
+  <div class="progress-bar"><div id="bar"></div></div>
+  <div class="progress-text">
+    <span id="progress">0 of 0 counted</span>
+    <span id="alerts"></span>
+  </div>
+</header>
+
+<main id="list"></main>
+
+<div class="footer" id="footer">
+  <div class="footer-inner">
+    <input type="text" id="checker" placeholder="Your name" autocomplete="name" enterkeyhint="done">
+    <button class="btn" id="finish" disabled>Finish</button>
+  </div>
+</div>
+
+<section class="summary hidden" id="summary"></section>
+
+<div class="chip-offline" id="chip">Offline — the count is saved anyway</div>
+
+<script src="exceljs.min.js"></script>
+<script src="config.js"></script>
+<script src="calculations.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "products": [
+    {
+      "product": "Klorin",
+      "format": "1L bottle",
+      "minimum": 2.0,
+      "ideal": 6.0,
+      "photo": "klorin.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Desinfektion med ethanol 85",
+      "format": "1L bottle",
+      "minimum": 6.0,
+      "ideal": 12.0,
+      "photo": "desinfektion-ethanol.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Håndopvask 10",
+      "format": "1L bottle",
+      "minimum": 6.0,
+      "ideal": 12.0,
+      "photo": "handopvask.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Safe shield",
+      "format": "5L carafe",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "safe-shield.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Floorchem superplus",
+      "format": "5L carafe",
+      "minimum": 2.0,
+      "ideal": 6.0,
+      "photo": "floorchem-superplus.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "FAD",
+      "format": "5L carafe",
+      "minimum": 2.0,
+      "ideal": 4.0,
+      "photo": "fad.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Stainless",
+      "format": "5L carafe",
+      "minimum": 2.0,
+      "ideal": 4.0,
+      "photo": "stainless.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Rinse aid",
+      "format": "5L carafe",
+      "minimum": 2.0,
+      "ideal": 4.0,
+      "photo": "rinse-aid.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "P3-oxonia active S",
+      "format": "22kg carafe",
+      "minimum": 0.5,
+      "ideal": 1.0,
+      "photo": "p3-oxonia-active-s.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Mip HP",
+      "format": "26kg carafe",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "mip-hp.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Stabicip OXI",
+      "format": "21kg carafe",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "stabicip-oxi.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Horolith N2",
+      "format": "23kg carafe",
+      "minimum": 0.5,
+      "ideal": 1.0,
+      "photo": "horolith-n2.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Ultraclean ECO",
+      "format": "20L carafe",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "ultraclean-eco.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Dishwash salt",
+      "format": "10kg bag",
+      "minimum": 1.0,
+      "ideal": 3.0,
+      "photo": "dishwash-salt.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Yellow sponges",
+      "format": "10 units pack",
+      "minimum": 2.0,
+      "ideal": 10.0,
+      "photo": "yellow-sponges.jpg",
+      "category": "Utensils"
+    },
+    {
+      "product": "Metal sponges",
+      "format": "25 units pack",
+      "minimum": 1.0,
+      "ideal": 4.0,
+      "photo": "metal-sponges.jpg",
+      "category": "Utensils"
+    },
+    {
+      "product": "Blue towel",
+      "format": "450 units pack",
+      "minimum": 0.5,
+      "ideal": 1.0,
+      "photo": "blue-towel.jpg",
+      "category": "Utensils"
+    },
+    {
+      "product": "Drain cleaner",
+      "format": "1L bottle",
+      "minimum": 2.0,
+      "ideal": 4.0,
+      "photo": "drain-cleaner.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Red pill Rational",
+      "format": "Bucket",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "red-pill-rational.jpg",
+      "category": "Chemicals"
+    },
+    {
+      "product": "Blue pill Rational",
+      "format": "Bucket",
+      "minimum": 1.0,
+      "ideal": 2.0,
+      "photo": "blue-pill-rational.jpg",
+      "category": "Chemicals"
+    }
+  ]
+}
